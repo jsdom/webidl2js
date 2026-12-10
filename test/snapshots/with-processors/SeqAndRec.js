@@ -258,6 +258,7 @@ exports.install = (globalObject, globalNames) => {
       {
         let curArg = arguments[0];
         curArg = utils.convertAsyncSequence(
+          globalObject,
           curArg,
           function (item) {
             item = conversions["USVString"](item, {
@@ -284,6 +285,7 @@ exports.install = (globalObject, globalNames) => {
       {
         let curArg = arguments[0];
         curArg = utils.convertAsyncSequence(
+          globalObject,
           curArg,
           function (item) {
             item = utils.tryImplForWrapper(item);
@@ -371,6 +373,7 @@ exports.install = (globalObject, globalNames) => {
       {
         let curArg = arguments[0];
         curArg = utils.convertAsyncSequence(
+          globalObject,
           curArg,
           function (item) {
             item = conversions["double"](item, {

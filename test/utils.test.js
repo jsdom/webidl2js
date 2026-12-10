@@ -2,6 +2,7 @@
 
 const { describe, test } = require("node:test");
 const assert = require("node:assert/strict");
+const vm = require("node:vm");
 const utils = require("../lib/output/utils");
 
 describe("utils.js", () => {
@@ -79,6 +80,8 @@ describe("utils.js", () => {
   });
 
   describe("convertAsyncSequence", () => {
+    const globalObject = vm.runInNewContext("globalThis");
+
     const iterableFactories = [
       [
         "an array of values",
@@ -203,7 +206,7 @@ describe("utils.js", () => {
       test(`accepts ${label}`, async () => {
         const iterable = factory();
         const isAsync = label.includes("async");
-        const asyncSequence = utils.convertAsyncSequence(iterable, (x) => x);
+        const asyncSequence = utils.convertAsyncSequence(globalObject, iterable, (x) => x);
 
         assert.equal(asyncSequence.object, iterable);
         assert.equal(
@@ -248,10 +251,20 @@ describe("utils.js", () => {
     for (const [label, iterable] of badIterables) {
       test(`throws on invalid iterables; specifically ${label}`, () => {
         assert.throws(() => {
-          utils.convertAsyncSequence(iterable, (x) => x);
-        }, TypeError);
+          utils.convertAsyncSequence(globalObject, iterable, (x) => x);
+        }, globalObject.TypeError);
       });
     }
+
+    test("rejects a non-callable return method with the binding realm's TypeError", async () => {
+      const iterable = {
+        [Symbol.asyncIterator]() {
+          return { return: 1 };
+        },
+      };
+      const sequence = utils.convertAsyncSequence(globalObject, iterable, (x) => x);
+      await assert.rejects(sequence[Symbol.asyncIterator]().return(), globalObject.TypeError);
+    });
 
     const badIteratorMethods = [
       [
@@ -270,10 +283,10 @@ describe("utils.js", () => {
 
     for (const [label, iterable] of badIteratorMethods) {
       test(`throws when opening iterables with bad iterator methods; specifically ${label}`, () => {
-        const asyncSequence = utils.convertAsyncSequence(iterable, (x) => x);
+        const asyncSequence = utils.convertAsyncSequence(globalObject, iterable, (x) => x);
         assert.throws(() => {
           asyncSequence[Symbol.asyncIterator]();
-        }, TypeError);
+        }, globalObject.TypeError);
       });
     }
   });

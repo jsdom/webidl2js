@@ -66,6 +66,45 @@ describe("generation", () => {
     });
   }
 
+  for (const type of ["sequence", "FrozenArray", "async_sequence"]) {
+    test(`${type} unions use the selected iterator or fall back to a primitive`, async () => {
+      const { ctx } = new Transformer();
+      const [{ idlType }] = webidl.parse(
+        `typedef (${type}<unrestricted double> or DOMString) Init;`,
+      );
+      const { body } = Types.generateTypeConversion(ctx, "value", idlType);
+      const run = vm.compileFunction(`${body}\nreturn value;`, [
+        "value",
+        "conversions",
+        "globalObject",
+        "utils",
+      ]);
+      function convert(value) {
+        return run(value, idlConversions, globalThis, require("../lib/output/utils.js"));
+      }
+
+      assert.equal(convert({ toString: () => "none" }), "none");
+      let reads = 0;
+      const input = {
+        first: "2",
+        *values() {
+          yield this.first;
+        },
+        get [Symbol.iterator]() {
+          assert.equal(++reads, 1);
+          return this.values;
+        },
+      };
+      const result = convert(input);
+      if (type === "async_sequence") {
+        assert.deepEqual(await Array.fromAsync(result), [2]);
+      } else {
+        assert.equal(Object.isFrozen(result), type === "FrozenArray");
+        assert.deepEqual(result, [2]);
+      }
+    });
+  }
+
   describe("built-in types", () => {
     before(() => {
       const transformer = new Transformer();

@@ -140,44 +140,37 @@ exports.install = (globalObject, globalNames) => {
       const args = [];
       {
         let curArg = arguments[0];
-        if (curArg === null || curArg === undefined) {
-          curArg = Dictionary.convert(globalObject, curArg, {
-            context: `Failed to execute 'iterableOrDictionaryValue' on 'UnionTypes': parameter 1`,
-          });
-        } else if (utils.isObject(curArg)) {
-          if (
-            utils.getMethod(
+        {
+          let sequence;
+          if (curArg === null || curArg === undefined) {
+            curArg = Dictionary.convert(globalObject, curArg, {
+              context: `Failed to execute 'iterableOrDictionaryValue' on 'UnionTypes': parameter 1`,
+            });
+          } else if (
+            utils.isObject(curArg) &&
+            (sequence = utils.tryConvertSequence(
+              globalObject,
               curArg,
-              Symbol.iterator,
-              `Failed to execute 'iterableOrDictionaryValue' on 'UnionTypes': parameter 1`,
-            ) !== undefined
-          ) {
-            if (!utils.isObject(curArg)) {
-              throw new globalObject.TypeError(
-                `Failed to execute 'iterableOrDictionaryValue' on 'UnionTypes': parameter 1 sequence is not an iterable object.`,
-              );
-            } else {
-              const V = [];
-              const tmp = curArg;
-              for (let nextItem of tmp) {
-                nextItem = conversions["DOMString"](nextItem, {
-                  context: `Failed to execute 'iterableOrDictionaryValue' on 'UnionTypes': parameter 1 sequence's element`,
+              (item) => {
+                item = conversions["DOMString"](item, {
+                  context: `Failed to execute 'iterableOrDictionaryValue' on 'UnionTypes': parameter 1's element`,
                   globals: globalObject,
                 });
-
-                V.push(nextItem);
-              }
-              curArg = V;
-            }
-          } else {
+                return item;
+              },
+              `Failed to execute 'iterableOrDictionaryValue' on 'UnionTypes': parameter 1`,
+            )) !== undefined
+          ) {
+            curArg = sequence;
+          } else if (utils.isObject(curArg)) {
             curArg = Dictionary.convert(globalObject, curArg, {
               context: `Failed to execute 'iterableOrDictionaryValue' on 'UnionTypes': parameter 1 dictionary`,
             });
+          } else {
+            throw new globalObject.TypeError(
+              `Failed to execute 'iterableOrDictionaryValue' on 'UnionTypes': parameter 1 is not of any supported type.`,
+            );
           }
-        } else {
-          throw new globalObject.TypeError(
-            `Failed to execute 'iterableOrDictionaryValue' on 'UnionTypes': parameter 1 is not of any supported type.`,
-          );
         }
         args.push(curArg);
       }
@@ -194,42 +187,35 @@ exports.install = (globalObject, globalNames) => {
       const args = [];
       {
         let curArg = arguments[0];
-        if (utils.isObject(curArg)) {
+        {
+          let sequence;
           if (
-            utils.getMethod(
+            utils.isObject(curArg) &&
+            (sequence = utils.tryConvertAsyncSequence(
+              globalObject,
               curArg,
-              Symbol.asyncIterator,
-              `Failed to execute 'asyncIterableValue' on 'UnionTypes': parameter 1`,
-            ) !== undefined ||
-            utils.getMethod(
-              curArg,
-              Symbol.iterator,
-              `Failed to execute 'asyncIterableValue' on 'UnionTypes': parameter 1`,
-            ) !== undefined
-          ) {
-            curArg = utils.convertAsyncSequence(
-              curArg,
-              function (item) {
+              (item) => {
                 item = conversions["DOMString"](item, {
-                  context: `Failed to execute 'asyncIterableValue' on 'UnionTypes': parameter 1 async_sequence's element`,
+                  context: `Failed to execute 'asyncIterableValue' on 'UnionTypes': parameter 1's element`,
                   globals: globalObject,
                 });
                 return item;
               },
-              `Failed to execute 'asyncIterableValue' on 'UnionTypes': parameter 1 async_sequence`,
-            );
+              `Failed to execute 'asyncIterableValue' on 'UnionTypes': parameter 1`,
+            )) !== undefined
+          ) {
+            curArg = sequence;
+          } else if (typeof curArg === "boolean") {
+            curArg = conversions["boolean"](curArg, {
+              context: `Failed to execute 'asyncIterableValue' on 'UnionTypes': parameter 1`,
+              globals: globalObject,
+            });
           } else {
+            curArg = conversions["boolean"](curArg, {
+              context: `Failed to execute 'asyncIterableValue' on 'UnionTypes': parameter 1`,
+              globals: globalObject,
+            });
           }
-        } else if (typeof curArg === "boolean") {
-          curArg = conversions["boolean"](curArg, {
-            context: `Failed to execute 'asyncIterableValue' on 'UnionTypes': parameter 1`,
-            globals: globalObject,
-          });
-        } else {
-          curArg = conversions["boolean"](curArg, {
-            context: `Failed to execute 'asyncIterableValue' on 'UnionTypes': parameter 1`,
-            globals: globalObject,
-          });
         }
         args.push(curArg);
       }
@@ -246,44 +232,35 @@ exports.install = (globalObject, globalNames) => {
       const args = [];
       {
         let curArg = arguments[0];
-        if (utils.isObject(curArg)) {
+        {
+          let sequence;
           if (
-            utils.getMethod(
+            utils.isObject(curArg) &&
+            (sequence = utils.tryConvertSequence(
+              globalObject,
               curArg,
-              Symbol.iterator,
-              `Failed to execute 'frozenArrayValue' on 'UnionTypes': parameter 1`,
-            ) !== undefined
-          ) {
-            if (!utils.isObject(curArg)) {
-              throw new globalObject.TypeError(
-                `Failed to execute 'frozenArrayValue' on 'UnionTypes': parameter 1 FrozenArray is not an iterable object.`,
-              );
-            } else {
-              const V = [];
-              const tmp = curArg;
-              for (let nextItem of tmp) {
-                nextItem = conversions["DOMString"](nextItem, {
-                  context: `Failed to execute 'frozenArrayValue' on 'UnionTypes': parameter 1 FrozenArray's element`,
+              (item) => {
+                item = conversions["DOMString"](item, {
+                  context: `Failed to execute 'frozenArrayValue' on 'UnionTypes': parameter 1's element`,
                   globals: globalObject,
                 });
-
-                V.push(nextItem);
-              }
-              curArg = V;
-            }
-            curArg = Object.freeze(curArg);
+                return item;
+              },
+              `Failed to execute 'frozenArrayValue' on 'UnionTypes': parameter 1`,
+            )) !== undefined
+          ) {
+            curArg = Object.freeze(sequence);
+          } else if (typeof curArg === "boolean") {
+            curArg = conversions["boolean"](curArg, {
+              context: `Failed to execute 'frozenArrayValue' on 'UnionTypes': parameter 1`,
+              globals: globalObject,
+            });
           } else {
+            curArg = conversions["boolean"](curArg, {
+              context: `Failed to execute 'frozenArrayValue' on 'UnionTypes': parameter 1`,
+              globals: globalObject,
+            });
           }
-        } else if (typeof curArg === "boolean") {
-          curArg = conversions["boolean"](curArg, {
-            context: `Failed to execute 'frozenArrayValue' on 'UnionTypes': parameter 1`,
-            globals: globalObject,
-          });
-        } else {
-          curArg = conversions["boolean"](curArg, {
-            context: `Failed to execute 'frozenArrayValue' on 'UnionTypes': parameter 1`,
-            globals: globalObject,
-          });
         }
         args.push(curArg);
       }
