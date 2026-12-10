@@ -193,13 +193,11 @@ class ProxyHandler {
     }
     const impl = utils.implForWrapper(target);
 
-    if (
-      !(
-        this._interfacePrototype !== null &&
-        Object.getPrototypeOf(target) === this._interfacePrototype &&
-        Object.hasOwn(this._interfacePrototype, P)
-      )
-    ) {
+    if (!(
+      this._interfacePrototype !== null &&
+      Object.getPrototypeOf(target) === this._interfacePrototype &&
+      Object.hasOwn(this._interfacePrototype, P)
+    )) {
       if (impl[utils.supportsPropertyName](P) && !(P in target)) {
         const namedValue = impl[utils.namedGet](P);
         return utils.tryWrapperForImpl(namedValue);
@@ -246,13 +244,11 @@ class ProxyHandler {
     }
     const impl = utils.implForWrapper(target);
 
-    if (
-      !(
-        this._interfacePrototype !== null &&
-        Object.getPrototypeOf(target) === this._interfacePrototype &&
-        Object.hasOwn(this._interfacePrototype, P)
-      )
-    ) {
+    if (!(
+      this._interfacePrototype !== null &&
+      Object.getPrototypeOf(target) === this._interfacePrototype &&
+      Object.hasOwn(this._interfacePrototype, P)
+    )) {
       if (impl[utils.supportsPropertyName](P) && !(P in target)) {
         const namedValue = impl[utils.namedGet](P);
         return {

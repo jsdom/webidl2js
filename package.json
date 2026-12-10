@@ -23,15 +23,15 @@
     "test:update-snapshots": "node --test --test-update-snapshots test/*.js"
   },
   "dependencies": {
-    "oxfmt": "0.75.0",
+    "oxfmt": "0.82.0",
     "webidl-conversions": "^8.0.1",
     "webidl2": "^24.5.0"
   },
   "devDependencies": {
     "@domenic/eslint-config": "^6.1.0",
     "@stylistic/eslint-plugin": "^5.10.0",
-    "eslint": "^10.13.0",
-    "globals": "^17.13.0"
+    "eslint": "^10.16.0",
+    "globals": "^17.15.0"
   },
   "engines": {
     "node": "^22.14.0 || >=24.0.0"
