@@ -114,45 +114,38 @@ exports.install = (globalObject, globalNames) => {
       {
         let curArg = arguments[0];
         if (curArg !== undefined) {
-          if (utils.isObject(curArg)) {
+          {
+            let sequence;
             if (
-              utils.getMethod(
+              utils.isObject(curArg) &&
+              (sequence = utils.tryConvertSequence(
+                globalObject,
                 curArg,
-                Symbol.iterator,
-                `Failed to construct 'URLSearchParams': parameter 1`,
-              ) !== undefined
-            ) {
-              if (!utils.isObject(curArg)) {
-                throw new globalObject.TypeError(
-                  `Failed to construct 'URLSearchParams': parameter 1 sequence is not an iterable object.`,
-                );
-              } else {
-                const V = [];
-                const tmp = curArg;
-                for (let nextItem of tmp) {
-                  if (!utils.isObject(nextItem)) {
+                (item) => {
+                  if (!utils.isObject(item)) {
                     throw new globalObject.TypeError(
-                      `Failed to construct 'URLSearchParams': parameter 1 sequence's element is not an iterable object.`,
+                      `Failed to construct 'URLSearchParams': parameter 1's element is not an iterable object.`,
                     );
                   } else {
                     const V = [];
-                    const tmp = nextItem;
+                    const tmp = item;
                     for (let nextItem of tmp) {
                       nextItem = conversions["USVString"](nextItem, {
-                        context: `Failed to construct 'URLSearchParams': parameter 1 sequence's element's element`,
+                        context: `Failed to construct 'URLSearchParams': parameter 1's element's element`,
                         globals: globalObject,
                       });
 
                       V.push(nextItem);
                     }
-                    nextItem = V;
+                    item = V;
                   }
-
-                  V.push(nextItem);
-                }
-                curArg = V;
-              }
-            } else {
+                  return item;
+                },
+                `Failed to construct 'URLSearchParams': parameter 1`,
+              )) !== undefined
+            ) {
+              curArg = sequence;
+            } else if (utils.isObject(curArg)) {
               if (!utils.isObject(curArg)) {
                 throw new globalObject.TypeError(
                   `Failed to construct 'URLSearchParams': parameter 1 record is not an object.`,
@@ -181,12 +174,12 @@ exports.install = (globalObject, globalNames) => {
                 }
                 curArg = result;
               }
+            } else {
+              curArg = conversions["USVString"](curArg, {
+                context: `Failed to construct 'URLSearchParams': parameter 1`,
+                globals: globalObject,
+              });
             }
-          } else {
-            curArg = conversions["USVString"](curArg, {
-              context: `Failed to construct 'URLSearchParams': parameter 1`,
-              globals: globalObject,
-            });
           }
         } else {
           curArg = "";
