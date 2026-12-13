@@ -4,6 +4,20 @@ const conversions = require("webidl-conversions");
 const utils = require("./utils.js");
 
 const Function = require("./Function.js");
+const $enumerablePrototypeMembers = [
+  "append",
+  "delete",
+  "get",
+  "getAll",
+  "has",
+  "set",
+  "sort",
+  "toString",
+  "keys",
+  "values",
+  "entries",
+  "forEach",
+];
 const newObjectInRealm = utils.newObjectInRealm;
 const ctorRegistrySymbol = utils.ctorRegistrySymbol;
 
@@ -365,19 +379,8 @@ exports.install = (globalObject, globalNames) => {
       }
     }
   }
+  utils.makeEnumerable(URLSearchParams.prototype, $enumerablePrototypeMembers);
   Object.defineProperties(URLSearchParams.prototype, {
-    append: { enumerable: true },
-    delete: { enumerable: true },
-    get: { enumerable: true },
-    getAll: { enumerable: true },
-    has: { enumerable: true },
-    set: { enumerable: true },
-    sort: { enumerable: true },
-    toString: { enumerable: true },
-    keys: { enumerable: true },
-    values: { enumerable: true },
-    entries: { enumerable: true },
-    forEach: { enumerable: true },
     [Symbol.toStringTag]: { value: "URLSearchParams", configurable: true },
     [Symbol.iterator]: {
       value: URLSearchParams.prototype.entries,

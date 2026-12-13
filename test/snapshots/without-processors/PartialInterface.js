@@ -3,6 +3,7 @@
 const conversions = require("webidl-conversions");
 const utils = require("./utils.js");
 
+const $enumerablePrototypeMembers = ["operation", "partialOperation", "value"];
 const ctorRegistrySymbol = utils.ctorRegistrySymbol;
 
 const interfaceName = "PartialInterface";
@@ -154,10 +155,8 @@ exports.install = (globalObject, globalNames) => {
       $impl["value"] = V;
     }
   }
+  utils.makeEnumerable(PartialInterface.prototype, $enumerablePrototypeMembers);
   Object.defineProperties(PartialInterface.prototype, {
-    operation: { enumerable: true },
-    partialOperation: { enumerable: true },
-    value: { enumerable: true },
     [Symbol.toStringTag]: { value: "PartialInterface", configurable: true },
     ENABLED: { value: true, enumerable: true },
     NOT_A_NUMBER: { value: NaN, enumerable: true },

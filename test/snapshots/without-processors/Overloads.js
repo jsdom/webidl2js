@@ -4,6 +4,12 @@ const conversions = require("webidl-conversions");
 const utils = require("./utils.js");
 
 const URL = require("./URL.js");
+const $enumerablePrototypeMembers = [
+  "compatible",
+  "incompatible1",
+  "incompatible2",
+  "incompatible3",
+];
 const ctorRegistrySymbol = utils.ctorRegistrySymbol;
 
 const interfaceName = "Overloads";
@@ -436,11 +442,8 @@ exports.install = (globalObject, globalNames) => {
       return $impl.incompatible3(...args);
     }
   }
+  utils.makeEnumerable(Overloads.prototype, $enumerablePrototypeMembers);
   Object.defineProperties(Overloads.prototype, {
-    compatible: { enumerable: true },
-    incompatible1: { enumerable: true },
-    incompatible2: { enumerable: true },
-    incompatible3: { enumerable: true },
     [Symbol.toStringTag]: { value: "Overloads", configurable: true },
   });
   ctorRegistry[interfaceName] = Overloads;

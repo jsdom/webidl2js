@@ -241,6 +241,18 @@ describe("generation", () => {
       });
     }
 
+    test("makes operations and attributes enumerable on the prototype and constructor", () => {
+      const globalObject = vm.runInNewContext("globalThis");
+      require(path.resolve(outputDir, "DefaultToJSON.js")).install(globalObject, ["Window"]);
+      const { DefaultToJSON } = globalObject;
+      const proto = DefaultToJSON.prototype;
+
+      assert.equal(Object.getOwnPropertyDescriptor(proto, "toJSON").enumerable, true);
+      assert.equal(Object.getOwnPropertyDescriptor(proto, "x").enumerable, true);
+      assert.equal(Object.getOwnPropertyDescriptor(DefaultToJSON, "staticValue").enumerable, true);
+      assert.equal(Object.getOwnPropertyDescriptor(proto, "constructor").enumerable, false);
+    });
+
     test("lenient-only interfaces ignore invalid receivers before converting setter values", () => {
       const generated = require(path.resolve(outputDir, "LegacyLenientThisOnly.js"));
       const globalObject = vm.runInNewContext("globalThis");

@@ -3,6 +3,22 @@
 const conversions = require("webidl-conversions");
 const utils = require("./utils.js");
 
+const $enumerablePrototypeMembers = [
+  "toJSON",
+  "x",
+  "enabled",
+  "label",
+  "payload",
+  "nested",
+  "choice",
+  "names",
+  "ignored",
+  "promise",
+  "handler",
+  "nonJSONUnion",
+  "workerOnly",
+];
+const $enumerableStaticMembers = ["staticValue"];
 const ctorRegistrySymbol = utils.ctorRegistrySymbol;
 
 const interfaceName = "DefaultToJSON";
@@ -198,27 +214,13 @@ exports.install = (globalObject, globalNames) => {
       return Impl.implementation["staticValue"];
     }
   }
+  utils.makeEnumerable(DefaultToJSON.prototype, $enumerablePrototypeMembers);
   Object.defineProperties(DefaultToJSON.prototype, {
-    toJSON: { enumerable: true },
-    x: { enumerable: true },
-    enabled: { enumerable: true },
-    label: { enumerable: true },
-    payload: { enumerable: true },
-    nested: { enumerable: true },
-    choice: { enumerable: true },
-    names: { enumerable: true },
-    ignored: { enumerable: true },
-    promise: { enumerable: true },
-    handler: { enumerable: true },
-    nonJSONUnion: { enumerable: true },
-    workerOnly: { enumerable: true },
     [Symbol.toStringTag]: { value: "DefaultToJSON", configurable: true },
     CONSTANT: { value: 1, enumerable: true },
   });
-  Object.defineProperties(DefaultToJSON, {
-    staticValue: { enumerable: true },
-    CONSTANT: { value: 1, enumerable: true },
-  });
+  utils.makeEnumerable(DefaultToJSON, $enumerableStaticMembers);
+  Object.defineProperties(DefaultToJSON, { CONSTANT: { value: 1, enumerable: true } });
   ctorRegistry[interfaceName] = DefaultToJSON;
 
   Object.defineProperty(globalObject, interfaceName, {

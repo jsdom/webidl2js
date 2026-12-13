@@ -3,6 +3,7 @@
 const conversions = require("webidl-conversions");
 const utils = require("./utils.js");
 
+const $enumerablePrototypeMembers = ["namedItem", "length"];
 const ctorRegistrySymbol = utils.ctorRegistrySymbol;
 
 const interfaceName = "NamedProperties";
@@ -142,9 +143,8 @@ exports.install = (globalObject, globalNames) => {
       return $impl["length"];
     }
   }
+  utils.makeEnumerable(NamedProperties.prototype, $enumerablePrototypeMembers);
   Object.defineProperties(NamedProperties.prototype, {
-    namedItem: { enumerable: true },
-    length: { enumerable: true },
     [Symbol.toStringTag]: { value: "NamedProperties", configurable: true },
   });
   ctorRegistry[interfaceName] = NamedProperties;

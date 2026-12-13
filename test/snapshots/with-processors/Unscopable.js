@@ -3,6 +3,7 @@
 const conversions = require("webidl-conversions");
 const utils = require("./utils.js");
 
+const $enumerablePrototypeMembers = ["unscopableOperation", "unscopableTest", "unscopableMixin"];
 const ctorRegistrySymbol = utils.ctorRegistrySymbol;
 
 const interfaceName = "Unscopable";
@@ -137,10 +138,8 @@ exports.install = (globalObject, globalNames) => {
       $impl["unscopableMixin"] = V;
     }
   }
+  utils.makeEnumerable(Unscopable.prototype, $enumerablePrototypeMembers);
   Object.defineProperties(Unscopable.prototype, {
-    unscopableOperation: { enumerable: true },
-    unscopableTest: { enumerable: true },
-    unscopableMixin: { enumerable: true },
     [Symbol.toStringTag]: { value: "Unscopable", configurable: true },
     [Symbol.unscopables]: {
       value: {

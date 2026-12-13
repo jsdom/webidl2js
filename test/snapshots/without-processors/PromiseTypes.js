@@ -3,6 +3,13 @@
 const conversions = require("webidl-conversions");
 const utils = require("./utils.js");
 
+const $enumerablePrototypeMembers = [
+  "voidPromiseConsumer",
+  "promiseConsumer",
+  "promiseOperation",
+  "promiseAttribute",
+];
+const $enumerableStaticMembers = ["staticPromiseOperation", "staticPromiseAttribute"];
 const ctorRegistrySymbol = utils.ctorRegistrySymbol;
 
 const interfaceName = "PromiseTypes";
@@ -208,17 +215,11 @@ exports.install = (globalObject, globalNames) => {
       }
     }
   }
+  utils.makeEnumerable(PromiseTypes.prototype, $enumerablePrototypeMembers);
   Object.defineProperties(PromiseTypes.prototype, {
-    voidPromiseConsumer: { enumerable: true },
-    promiseConsumer: { enumerable: true },
-    promiseOperation: { enumerable: true },
-    promiseAttribute: { enumerable: true },
     [Symbol.toStringTag]: { value: "PromiseTypes", configurable: true },
   });
-  Object.defineProperties(PromiseTypes, {
-    staticPromiseOperation: { enumerable: true },
-    staticPromiseAttribute: { enumerable: true },
-  });
+  utils.makeEnumerable(PromiseTypes, $enumerableStaticMembers);
   ctorRegistry[interfaceName] = PromiseTypes;
 
   Object.defineProperty(globalObject, interfaceName, {

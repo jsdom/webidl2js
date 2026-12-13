@@ -4,6 +4,8 @@ const conversions = require("webidl-conversions");
 const utils = require("./utils.js");
 
 const Dictionary = require("./Dictionary.js");
+const $enumerablePrototypeMembers = ["x", "y", "width", "height"];
+const $enumerableStaticMembers = ["fromRect"];
 const ctorRegistrySymbol = utils.ctorRegistrySymbol;
 
 const interfaceName = "DOMRect";
@@ -226,14 +228,11 @@ exports.install = (globalObject, globalNames) => {
       return utils.tryWrapperForImpl(Impl.implementation.fromRect(globalObject, ...args));
     }
   }
+  utils.makeEnumerable(DOMRect.prototype, $enumerablePrototypeMembers);
   Object.defineProperties(DOMRect.prototype, {
-    x: { enumerable: true },
-    y: { enumerable: true },
-    width: { enumerable: true },
-    height: { enumerable: true },
     [Symbol.toStringTag]: { value: "DOMRect", configurable: true },
   });
-  Object.defineProperties(DOMRect, { fromRect: { enumerable: true } });
+  utils.makeEnumerable(DOMRect, $enumerableStaticMembers);
   ctorRegistry[interfaceName] = DOMRect;
 
   Object.defineProperty(globalObject, interfaceName, {

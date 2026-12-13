@@ -4,6 +4,15 @@ const conversions = require("webidl-conversions");
 const utils = require("./utils.js");
 
 const Dictionary = require("./Dictionary.js");
+const $enumerablePrototypeMembers = [
+  "dictionaryValue",
+  "iterableOrDictionaryValue",
+  "asyncIterableValue",
+  "frozenArrayValue",
+  "booleanOrNumberValue",
+  "selfValue",
+  "unknownValue",
+];
 const ctorRegistrySymbol = utils.ctorRegistrySymbol;
 
 const interfaceName = "UnionTypes";
@@ -337,14 +346,8 @@ exports.install = (globalObject, globalNames) => {
       return $impl.unknownValue(...args);
     }
   }
+  utils.makeEnumerable(UnionTypes.prototype, $enumerablePrototypeMembers);
   Object.defineProperties(UnionTypes.prototype, {
-    dictionaryValue: { enumerable: true },
-    iterableOrDictionaryValue: { enumerable: true },
-    asyncIterableValue: { enumerable: true },
-    frozenArrayValue: { enumerable: true },
-    booleanOrNumberValue: { enumerable: true },
-    selfValue: { enumerable: true },
-    unknownValue: { enumerable: true },
     [Symbol.toStringTag]: { value: "UnionTypes", configurable: true },
   });
   ctorRegistry[interfaceName] = UnionTypes;

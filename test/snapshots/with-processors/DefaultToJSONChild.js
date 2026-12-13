@@ -3,6 +3,7 @@
 const conversions = require("webidl-conversions");
 const utils = require("./utils.js");
 
+const $enumerablePrototypeMembers = ["toJSON", "x", "child", "partialValue", "mixedIn"];
 const ctorRegistrySymbol = utils.ctorRegistrySymbol;
 const DefaultToJSONMiddle = require("./DefaultToJSONMiddle.js");
 
@@ -157,12 +158,8 @@ exports.install = (globalObject, globalNames) => {
       return $impl["mixedIn"];
     }
   }
+  utils.makeEnumerable(DefaultToJSONChild.prototype, $enumerablePrototypeMembers);
   Object.defineProperties(DefaultToJSONChild.prototype, {
-    toJSON: { enumerable: true },
-    x: { enumerable: true },
-    child: { enumerable: true },
-    partialValue: { enumerable: true },
-    mixedIn: { enumerable: true },
     [Symbol.toStringTag]: { value: "DefaultToJSONChild", configurable: true },
   });
   ctorRegistry[interfaceName] = DefaultToJSONChild;

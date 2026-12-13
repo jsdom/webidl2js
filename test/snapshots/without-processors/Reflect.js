@@ -3,6 +3,15 @@
 const conversions = require("webidl-conversions");
 const utils = require("./utils.js");
 
+const $enumerablePrototypeMembers = [
+  "reflectedBoolean",
+  "reflectedDOMString",
+  "reflectedLong",
+  "reflectedUnsignedLong",
+  "reflectedUSVStringURL",
+  "reflectionTest",
+  "withUnderscore",
+];
 const ctorRegistrySymbol = utils.ctorRegistrySymbol;
 
 const interfaceName = "Reflect";
@@ -212,14 +221,8 @@ exports.install = (globalObject, globalNames) => {
       $impl["withUnderscore"] = V;
     }
   }
+  utils.makeEnumerable(Reflect.prototype, $enumerablePrototypeMembers);
   Object.defineProperties(Reflect.prototype, {
-    reflectedBoolean: { enumerable: true },
-    reflectedDOMString: { enumerable: true },
-    reflectedLong: { enumerable: true },
-    reflectedUnsignedLong: { enumerable: true },
-    reflectedUSVStringURL: { enumerable: true },
-    reflectionTest: { enumerable: true },
-    withUnderscore: { enumerable: true },
     [Symbol.toStringTag]: { value: "Reflect", configurable: true },
   });
   ctorRegistry[interfaceName] = Reflect;

@@ -4,6 +4,7 @@ const conversions = require("webidl-conversions");
 const utils = require("./utils.js");
 
 const URL = require("./URL.js");
+const $enumerablePrototypeMembers = ["simple1", "simple2", "overloaded1", "overloaded2"];
 const ctorRegistrySymbol = utils.ctorRegistrySymbol;
 
 const interfaceName = "Variadic";
@@ -248,11 +249,8 @@ exports.install = (globalObject, globalNames) => {
       return $impl.overloaded2(...args);
     }
   }
+  utils.makeEnumerable(Variadic.prototype, $enumerablePrototypeMembers);
   Object.defineProperties(Variadic.prototype, {
-    simple1: { enumerable: true },
-    simple2: { enumerable: true },
-    overloaded1: { enumerable: true },
-    overloaded2: { enumerable: true },
     [Symbol.toStringTag]: { value: "Variadic", configurable: true },
   });
   ctorRegistry[interfaceName] = Variadic;

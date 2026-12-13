@@ -4,6 +4,17 @@ const conversions = require("webidl-conversions");
 const utils = require("./utils.js");
 
 const URL = require("./URL.js");
+const $enumerablePrototypeMembers = [
+  "recordConsumer",
+  "recordConsumer2",
+  "sequenceConsumer",
+  "sequenceConsumer2",
+  "asyncSequenceConsumer",
+  "asyncSequenceConsumer2",
+  "frozenArrayConsumer",
+  "defaultSequenceConsumer",
+  "asyncSequencePassthrough",
+];
 const ctorRegistrySymbol = utils.ctorRegistrySymbol;
 
 const interfaceName = "SeqAndRec";
@@ -389,16 +400,8 @@ exports.install = (globalObject, globalNames) => {
       return utils.tryWrapperForImpl($impl.asyncSequencePassthrough(...args));
     }
   }
+  utils.makeEnumerable(SeqAndRec.prototype, $enumerablePrototypeMembers);
   Object.defineProperties(SeqAndRec.prototype, {
-    recordConsumer: { enumerable: true },
-    recordConsumer2: { enumerable: true },
-    sequenceConsumer: { enumerable: true },
-    sequenceConsumer2: { enumerable: true },
-    asyncSequenceConsumer: { enumerable: true },
-    asyncSequenceConsumer2: { enumerable: true },
-    frozenArrayConsumer: { enumerable: true },
-    defaultSequenceConsumer: { enumerable: true },
-    asyncSequencePassthrough: { enumerable: true },
     [Symbol.toStringTag]: { value: "SeqAndRec", configurable: true },
   });
   ctorRegistry[interfaceName] = SeqAndRec;

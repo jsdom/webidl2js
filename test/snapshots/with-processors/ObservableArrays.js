@@ -4,6 +4,14 @@ const conversions = require("webidl-conversions");
 const utils = require("./utils.js");
 
 const VoidFunction = require("./VoidFunction.js");
+const $enumerablePrototypeMembers = [
+  "names",
+  "readonlyNames",
+  "employees",
+  "callbacks",
+  "groups",
+  "numbers",
+];
 const ctorRegistrySymbol = utils.ctorRegistrySymbol;
 
 const interfaceName = "ObservableArrays";
@@ -335,13 +343,8 @@ exports.install = (globalObject, globalNames) => {
       utils.setObservableArray($impl, "numbers", value);
     }
   }
+  utils.makeEnumerable(ObservableArrays.prototype, $enumerablePrototypeMembers);
   Object.defineProperties(ObservableArrays.prototype, {
-    names: { enumerable: true },
-    readonlyNames: { enumerable: true },
-    employees: { enumerable: true },
-    callbacks: { enumerable: true },
-    groups: { enumerable: true },
-    numbers: { enumerable: true },
     [Symbol.toStringTag]: { value: "ObservableArrays", configurable: true },
   });
   ctorRegistry[interfaceName] = ObservableArrays;

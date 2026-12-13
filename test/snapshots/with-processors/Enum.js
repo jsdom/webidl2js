@@ -4,6 +4,7 @@ const conversions = require("webidl-conversions");
 const utils = require("./utils.js");
 
 const RequestDestination = require("./RequestDestination.js");
+const $enumerablePrototypeMembers = ["op", "attr"];
 const ctorRegistrySymbol = utils.ctorRegistrySymbol;
 
 const interfaceName = "Enum";
@@ -135,9 +136,8 @@ exports.install = (globalObject, globalNames) => {
       $impl["attr"] = V;
     }
   }
+  utils.makeEnumerable(Enum.prototype, $enumerablePrototypeMembers);
   Object.defineProperties(Enum.prototype, {
-    op: { enumerable: true },
-    attr: { enumerable: true },
     [Symbol.toStringTag]: { value: "Enum", configurable: true },
   });
   ctorRegistry[interfaceName] = Enum;

@@ -3,6 +3,7 @@
 const conversions = require("webidl-conversions");
 const utils = require("./utils.js");
 
+const $enumerablePrototypeMembers = ["mediaText", "toString"];
 const ctorRegistrySymbol = utils.ctorRegistrySymbol;
 
 const interfaceName = "StringifierTypedefAttribute";
@@ -123,9 +124,8 @@ exports.install = (globalObject, globalNames) => {
       return utils.tryWrapperForImpl($impl["mediaText"]);
     }
   }
+  utils.makeEnumerable(StringifierTypedefAttribute.prototype, $enumerablePrototypeMembers);
   Object.defineProperties(StringifierTypedefAttribute.prototype, {
-    mediaText: { enumerable: true },
-    toString: { enumerable: true },
     [Symbol.toStringTag]: { value: "StringifierTypedefAttribute", configurable: true },
   });
   ctorRegistry[interfaceName] = StringifierTypedefAttribute;

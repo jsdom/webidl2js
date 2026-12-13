@@ -3,6 +3,7 @@
 const conversions = require("webidl-conversions");
 const utils = require("./utils.js");
 
+const $enumerablePrototypeMembers = ["url"];
 const ctorRegistrySymbol = utils.ctorRegistrySymbol;
 
 const interfaceName = "PutForwards";
@@ -116,8 +117,8 @@ exports.install = (globalObject, globalNames) => {
       Reflect.set(Q, "href", V);
     }
   }
+  utils.makeEnumerable(PutForwards.prototype, $enumerablePrototypeMembers);
   Object.defineProperties(PutForwards.prototype, {
-    url: { enumerable: true },
     [Symbol.toStringTag]: { value: "PutForwards", configurable: true },
   });
   ctorRegistry[interfaceName] = PutForwards;

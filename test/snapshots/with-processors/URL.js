@@ -3,6 +3,22 @@
 const conversions = require("webidl-conversions");
 const utils = require("./utils.js");
 
+const $enumerablePrototypeMembers = [
+  "toJSON",
+  "href",
+  "toString",
+  "origin",
+  "protocol",
+  "username",
+  "password",
+  "host",
+  "hostname",
+  "port",
+  "pathname",
+  "search",
+  "searchParams",
+  "hash",
+];
 const ctorRegistrySymbol = utils.ctorRegistrySymbol;
 
 const interfaceName = "URL";
@@ -307,21 +323,8 @@ exports.install = (globalObject, globalNames) => {
       $impl["hash"] = V;
     }
   }
+  utils.makeEnumerable(URL.prototype, $enumerablePrototypeMembers);
   Object.defineProperties(URL.prototype, {
-    toJSON: { enumerable: true },
-    href: { enumerable: true },
-    toString: { enumerable: true },
-    origin: { enumerable: true },
-    protocol: { enumerable: true },
-    username: { enumerable: true },
-    password: { enumerable: true },
-    host: { enumerable: true },
-    hostname: { enumerable: true },
-    port: { enumerable: true },
-    pathname: { enumerable: true },
-    search: { enumerable: true },
-    searchParams: { enumerable: true },
-    hash: { enumerable: true },
     [Symbol.toStringTag]: { value: "URL", configurable: true },
   });
   ctorRegistry[interfaceName] = URL;

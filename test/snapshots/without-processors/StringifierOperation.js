@@ -3,6 +3,7 @@
 const conversions = require("webidl-conversions");
 const utils = require("./utils.js");
 
+const $enumerablePrototypeMembers = ["toString"];
 const ctorRegistrySymbol = utils.ctorRegistrySymbol;
 
 const interfaceName = "StringifierOperation";
@@ -105,8 +106,8 @@ exports.install = (globalObject, globalNames) => {
       return $impl.toString();
     }
   }
+  utils.makeEnumerable(StringifierOperation.prototype, $enumerablePrototypeMembers);
   Object.defineProperties(StringifierOperation.prototype, {
-    toString: { enumerable: true },
     [Symbol.toStringTag]: { value: "StringifierOperation", configurable: true },
   });
   ctorRegistry[interfaceName] = StringifierOperation;

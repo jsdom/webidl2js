@@ -4,6 +4,7 @@ const conversions = require("webidl-conversions");
 const utils = require("./utils.js");
 
 const Function = require("./Function.js");
+const $enumerablePrototypeMembers = ["keys", "values", "entries", "forEach"];
 const newObjectInRealm = utils.newObjectInRealm;
 const ctorRegistrySymbol = utils.ctorRegistrySymbol;
 
@@ -149,11 +150,8 @@ exports.install = (globalObject, globalNames) => {
       }
     }
   }
+  utils.makeEnumerable(BrandCheckIterable.prototype, $enumerablePrototypeMembers);
   Object.defineProperties(BrandCheckIterable.prototype, {
-    keys: { enumerable: true },
-    values: { enumerable: true },
-    entries: { enumerable: true },
-    forEach: { enumerable: true },
     [Symbol.toStringTag]: { value: "BrandCheckIterable", configurable: true },
     [Symbol.iterator]: {
       value: BrandCheckIterable.prototype.entries,

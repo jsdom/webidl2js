@@ -3,6 +3,16 @@
 const conversions = require("webidl-conversions");
 const utils = require("./utils.js");
 
+const $enumerablePrototypeMembers = [
+  "convert",
+  "convertTypedefs",
+  "convertElements",
+  "values",
+  "clamped",
+  "ranged",
+  "typedefClamped",
+  "typedefRanged",
+];
 const newObjectInRealm = utils.newObjectInRealm;
 const ctorRegistrySymbol = utils.ctorRegistrySymbol;
 
@@ -350,15 +360,8 @@ exports.install = (globalObject, globalNames) => {
       $impl["typedefRanged"] = V;
     }
   }
+  utils.makeEnumerable(NumericConversions.prototype, $enumerablePrototypeMembers);
   Object.defineProperties(NumericConversions.prototype, {
-    convert: { enumerable: true },
-    convertTypedefs: { enumerable: true },
-    convertElements: { enumerable: true },
-    values: { enumerable: true },
-    clamped: { enumerable: true },
-    ranged: { enumerable: true },
-    typedefClamped: { enumerable: true },
-    typedefRanged: { enumerable: true },
     [Symbol.toStringTag]: { value: "NumericConversions", configurable: true },
     [Symbol.asyncIterator]: {
       value: NumericConversions.prototype.values,

@@ -4,6 +4,7 @@ const conversions = require("webidl-conversions");
 const utils = require("./utils.js");
 
 const URL = require("./URL.js");
+const $enumerablePrototypeMembers = ["item", "setItem"];
 const ctorRegistrySymbol = utils.ctorRegistrySymbol;
 
 const interfaceName = "NamedIndexedSetter";
@@ -161,9 +162,8 @@ exports.install = (globalObject, globalNames) => {
       return $impl.setItem(...args);
     }
   }
+  utils.makeEnumerable(NamedIndexedSetter.prototype, $enumerablePrototypeMembers);
   Object.defineProperties(NamedIndexedSetter.prototype, {
-    item: { enumerable: true },
-    setItem: { enumerable: true },
     [Symbol.toStringTag]: { value: "NamedIndexedSetter", configurable: true },
     [Symbol.iterator]: {
       value: globalObject.Array.prototype[Symbol.iterator],

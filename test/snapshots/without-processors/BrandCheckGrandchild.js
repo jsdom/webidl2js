@@ -3,6 +3,7 @@
 const conversions = require("webidl-conversions");
 const utils = require("./utils.js");
 
+const $enumerablePrototypeMembers = ["grandchildMethod"];
 const ctorRegistrySymbol = utils.ctorRegistrySymbol;
 const BrandCheck = require("./BrandCheck.js");
 
@@ -108,8 +109,8 @@ exports.install = (globalObject, globalNames) => {
       return $impl.grandchildMethod();
     }
   }
+  utils.makeEnumerable(BrandCheckGrandchild.prototype, $enumerablePrototypeMembers);
   Object.defineProperties(BrandCheckGrandchild.prototype, {
-    grandchildMethod: { enumerable: true },
     [Symbol.toStringTag]: { value: "BrandCheckGrandchild", configurable: true },
   });
   ctorRegistry[interfaceName] = BrandCheckGrandchild;

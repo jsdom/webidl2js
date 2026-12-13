@@ -3,6 +3,7 @@
 const conversions = require("webidl-conversions");
 const utils = require("./utils.js");
 
+const $enumerablePrototypeMembers = ["item", "namedItem", "length"];
 const ctorRegistrySymbol = utils.ctorRegistrySymbol;
 
 const interfaceName = "URLSearchParamsCollection";
@@ -161,10 +162,8 @@ exports.install = (globalObject, globalNames) => {
       return $impl["length"];
     }
   }
+  utils.makeEnumerable(URLSearchParamsCollection.prototype, $enumerablePrototypeMembers);
   Object.defineProperties(URLSearchParamsCollection.prototype, {
-    item: { enumerable: true },
-    namedItem: { enumerable: true },
-    length: { enumerable: true },
     [Symbol.toStringTag]: { value: "URLSearchParamsCollection", configurable: true },
     [Symbol.iterator]: {
       value: globalObject.Array.prototype[Symbol.iterator],

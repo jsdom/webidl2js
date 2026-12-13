@@ -3,6 +3,13 @@
 const conversions = require("webidl-conversions");
 const utils = require("./utils.js");
 
+const $enumerablePrototypeMembers = [
+  "lenientSetter",
+  "lenientThisSetter",
+  "lenientThis",
+  "readonlyLenientThis",
+  "replaceableLenientThis",
+];
 const ctorRegistrySymbol = utils.ctorRegistrySymbol;
 
 const interfaceName = "LegacyLenientAttributes";
@@ -172,12 +179,8 @@ exports.install = (globalObject, globalNames) => {
       });
     }
   }
+  utils.makeEnumerable(LegacyLenientAttributes.prototype, $enumerablePrototypeMembers);
   Object.defineProperties(LegacyLenientAttributes.prototype, {
-    lenientSetter: { enumerable: true },
-    lenientThisSetter: { enumerable: true },
-    lenientThis: { enumerable: true },
-    readonlyLenientThis: { enumerable: true },
-    replaceableLenientThis: { enumerable: true },
     [Symbol.toStringTag]: { value: "LegacyLenientAttributes", configurable: true },
   });
   ctorRegistry[interfaceName] = LegacyLenientAttributes;

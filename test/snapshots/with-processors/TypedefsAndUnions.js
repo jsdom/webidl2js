@@ -7,6 +7,23 @@ const RequestDestination = require("./RequestDestination.js");
 const URL = require("./URL.js");
 const AsyncCallbackFunction = require("./AsyncCallbackFunction.js");
 const AsyncCallbackInterface = require("./AsyncCallbackInterface.js");
+const $enumerablePrototypeMembers = [
+  "numOrStrConsumer",
+  "numOrEnumConsumer",
+  "numOrStrOrNullConsumer",
+  "numOrStrOrURLOrNullConsumer",
+  "numOrObjConsumer",
+  "urlMapInnerConsumer",
+  "urlMapConsumer",
+  "bufferSourceOrURLConsumer",
+  "arrayBufferViewOrURLMapConsumer",
+  "arrayBufferViewDupConsumer",
+  "arrayBufferOrSharedArrayBufferConsumer",
+  "callbackFunctionOrNumConsumer",
+  "callbackInterfaceOrNumConsumer",
+  "buf",
+  "time",
+];
 const ctorRegistrySymbol = utils.ctorRegistrySymbol;
 
 const interfaceName = "TypedefsAndUnions";
@@ -610,22 +627,8 @@ exports.install = (globalObject, globalNames) => {
       $impl["time"] = V;
     }
   }
+  utils.makeEnumerable(TypedefsAndUnions.prototype, $enumerablePrototypeMembers);
   Object.defineProperties(TypedefsAndUnions.prototype, {
-    numOrStrConsumer: { enumerable: true },
-    numOrEnumConsumer: { enumerable: true },
-    numOrStrOrNullConsumer: { enumerable: true },
-    numOrStrOrURLOrNullConsumer: { enumerable: true },
-    numOrObjConsumer: { enumerable: true },
-    urlMapInnerConsumer: { enumerable: true },
-    urlMapConsumer: { enumerable: true },
-    bufferSourceOrURLConsumer: { enumerable: true },
-    arrayBufferViewOrURLMapConsumer: { enumerable: true },
-    arrayBufferViewDupConsumer: { enumerable: true },
-    arrayBufferOrSharedArrayBufferConsumer: { enumerable: true },
-    callbackFunctionOrNumConsumer: { enumerable: true },
-    callbackInterfaceOrNumConsumer: { enumerable: true },
-    buf: { enumerable: true },
-    time: { enumerable: true },
     [Symbol.toStringTag]: { value: "TypedefsAndUnions", configurable: true },
   });
   ctorRegistry[interfaceName] = TypedefsAndUnions;

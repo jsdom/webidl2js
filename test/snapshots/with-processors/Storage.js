@@ -3,6 +3,7 @@
 const conversions = require("webidl-conversions");
 const utils = require("./utils.js");
 
+const $enumerablePrototypeMembers = ["key", "getItem", "setItem", "removeItem", "clear", "length"];
 const ctorRegistrySymbol = utils.ctorRegistrySymbol;
 
 const interfaceName = "Storage";
@@ -212,13 +213,8 @@ exports.install = (globalObject, globalNames) => {
       return $impl["length"];
     }
   }
+  utils.makeEnumerable(Storage.prototype, $enumerablePrototypeMembers);
   Object.defineProperties(Storage.prototype, {
-    key: { enumerable: true },
-    getItem: { enumerable: true },
-    setItem: { enumerable: true },
-    removeItem: { enumerable: true },
-    clear: { enumerable: true },
-    length: { enumerable: true },
     [Symbol.toStringTag]: { value: "Storage", configurable: true },
   });
   ctorRegistry[interfaceName] = Storage;
