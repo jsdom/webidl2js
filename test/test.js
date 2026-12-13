@@ -24,14 +24,14 @@ const idlFiles = fs.readdirSync(casesDir);
 
 function createLegacyPlatformObject(name, privateData, ancestors = []) {
   const generated = require(path.resolve(outputDir, `${name}.js`));
-  const utils = require(path.resolve(outputDir, "utils.js"));
+  const webidl2js = require(path.resolve(outputDir, "webidl2js-api.js"));
   const context = vm.createContext();
   const globalObject = vm.runInContext("globalThis", context);
   for (const interfaceName of [...ancestors, name]) {
     require(path.resolve(outputDir, `${interfaceName}.js`)).install(globalObject, ["Window"]);
   }
   const wrapper = generated.create(globalObject, [], privateData);
-  return { globalObject, implementation: utils.implForWrapper(wrapper), wrapper };
+  return { globalObject, implementation: webidl2js.implForWrapper(wrapper), wrapper };
 }
 
 describe("generation", () => {
@@ -51,7 +51,7 @@ describe("generation", () => {
         const { body } = Types.generateTypeConversion(ctx, "value", idlType, attrs);
         const run = vm.compileFunction(`${body}\nreturn value;`, [
           "value",
-          "conversions",
+          "$conversions",
           "globalObject",
         ]);
         return run(-1, idlConversions, globalThis);
@@ -75,12 +75,17 @@ describe("generation", () => {
       const { body } = Types.generateTypeConversion(ctx, "value", idlType);
       const run = vm.compileFunction(`${body}\nreturn value;`, [
         "value",
-        "conversions",
+        "$conversions",
         "globalObject",
-        "utils",
+        "$webidl2js",
       ]);
       function convert(value) {
-        return run(value, idlConversions, globalThis, require("../lib/output/utils.js"));
+        return run(
+          value,
+          idlConversions,
+          globalThis,
+          require("../lib/output/webidl2js-internals.js"),
+        );
       }
 
       assert.equal(convert({ toString: () => "none" }), "none");
@@ -102,6 +107,35 @@ describe("generation", () => {
         assert.equal(Object.isFrozen(result), type === "FrozenArray");
         assert.deepEqual(result, [2]);
       }
+    });
+  }
+
+  test("generated imports do not conflict with IDL type or argument names", async (t) => {
+    const directory = fs.mkdtempSync(path.join(outputDir, "names-"));
+    t.after(() => fs.rmSync(directory, { recursive: true }));
+    const idlPath = path.join(directory, "input.webidl");
+    fs.writeFileSync(
+      idlPath,
+      `callback webidl2js = long (long webidl2js, long conversions);
+       dictionary Options { webidl2js handler; };`,
+    );
+    await new Transformer().addSource(idlPath, implsDir).generate(directory);
+
+    const Options = require(path.join(directory, "Options.js"));
+    const { handler } = Options.convert(globalThis, { handler: (x, y) => x + y });
+    assert.equal(handler(1, 2), 3);
+  });
+
+  for (const declaration of ["dictionary webidl2js-api {};", 'enum webidl2js-internals { "a" };']) {
+    test(`rejects a reserved filename before writing any files: ${declaration}`, async (t) => {
+      const directory = fs.mkdtempSync(path.join(outputDir, "names-"));
+      t.after(() => fs.rmSync(directory, { recursive: true }));
+      const idlPath = path.join(directory, "input.webidl");
+      fs.writeFileSync(idlPath, declaration);
+
+      const transformer = new Transformer().addSource(idlPath, implsDir);
+      await assert.rejects(transformer.generate(directory), /reserved by webidl2js/u);
+      assert.deepEqual(fs.readdirSync(directory), ["input.webidl"]);
     });
   }
 
@@ -187,15 +221,13 @@ describe("generation", () => {
       transformer.addSource(idlPath, implsDir);
 
       async function checkGeneration(callback) {
+        const destination = fs.mkdtempSync(path.join(directory, "output-"));
         fs.writeFileSync(idlPath, `dictionary Options { ${callback} handler; };`);
-        await transformer.generate(directory);
+        await transformer.generate(destination);
         assert.deepEqual(
-          fs.readdirSync(directory).sort(),
-          [`${callback}.js`, "Options.js", "input.webidl", "utils.js"].sort(),
+          fs.readdirSync(destination).sort(),
+          [`${callback}.js`, "Options.js", "webidl2js-api.js", "webidl2js-internals.js"].sort(),
         );
-        for (const file of fs.readdirSync(directory)) {
-          fs.unlinkSync(path.join(directory, file));
-        }
       }
 
       await checkGeneration("Function");
@@ -275,7 +307,7 @@ describe("generation", () => {
     });
 
     describe("default toJSON", () => {
-      let globalObject, wrapper, impl, utils;
+      let globalObject, wrapper, impl, webidl2js;
       const baseKeys = ["x", "enabled", "label", "payload", "nested", "choice", "names"];
 
       function install() {
@@ -287,10 +319,10 @@ describe("generation", () => {
       }
 
       beforeEach(() => {
-        utils = require(path.join(outputDir, "utils.js"));
+        webidl2js = require(path.join(outputDir, "webidl2js-api.js"));
         globalObject = install();
         wrapper = new globalObject.DefaultToJSON();
-        impl = utils.implForWrapper(wrapper);
+        impl = webidl2js.implForWrapper(wrapper);
       });
 
       test("runs implementation getters in order and skips non-JSON or unexposed attributes", () => {
@@ -341,7 +373,7 @@ describe("generation", () => {
       test("uses the invoked method's realm and preserves nested interface wrappers", () => {
         const other = install();
         const nested = new other.DefaultToJSONMiddle();
-        impl.nested = utils.implForWrapper(nested);
+        impl.nested = webidl2js.implForWrapper(nested);
         const result = other.DefaultToJSON.prototype.toJSON.call(wrapper);
         assert.equal(Object.getPrototypeOf(result), other.Object.prototype);
         assert.notEqual(other.DefaultToJSON.prototype.toJSON.call(wrapper), result);
@@ -394,22 +426,31 @@ describe("generation", () => {
     });
 
     describe("observable arrays", () => {
-      let generated, utils, globalObject, wrapper, impl;
+      let generated, webidl2js, globalObject, wrapper, impl;
 
       beforeEach(() => {
         generated = require(path.resolve(outputDir, "ObservableArrays.js"));
-        utils = require(path.resolve(outputDir, "utils.js"));
+        webidl2js = require(path.resolve(outputDir, "webidl2js-api.js"));
         globalObject = vm.runInNewContext("globalThis");
         generated.install(globalObject, ["Window"]);
         wrapper = new globalObject.ObservableArrays();
-        impl = utils.implForWrapper(wrapper);
+        impl = webidl2js.implForWrapper(wrapper);
       });
 
       test("uses stable, attribute-specific symbols", () => {
-        assert.equal(utils.observableArraySet("names"), utils.observableArraySet("names"));
-        assert.equal(utils.observableArrayDelete("names"), utils.observableArrayDelete("names"));
-        assert.notEqual(utils.observableArraySet("names"), utils.observableArraySet("employees"));
-        assert.notEqual(utils.observableArraySet("names"), utils.observableArrayDelete("names"));
+        assert.equal(webidl2js.observableArraySet("names"), webidl2js.observableArraySet("names"));
+        assert.equal(
+          webidl2js.observableArrayDelete("names"),
+          webidl2js.observableArrayDelete("names"),
+        );
+        assert.notEqual(
+          webidl2js.observableArraySet("names"),
+          webidl2js.observableArraySet("employees"),
+        );
+        assert.notEqual(
+          webidl2js.observableArraySet("names"),
+          webidl2js.observableArrayDelete("names"),
+        );
       });
 
       test("preserves the proxy and backing list across assignment and self-assignment", () => {
@@ -542,7 +583,7 @@ describe("generation", () => {
 
       test("stores impls and exposes wrappers, including property descriptors", () => {
         const employee = new globalObject.ObservableArrays();
-        const employeeImpl = utils.implForWrapper(employee);
+        const employeeImpl = webidl2js.implForWrapper(employee);
         wrapper.employees.push(employee, null);
         assert.deepEqual(impl.employees, [employeeImpl, null]);
         assert.deepEqual([...wrapper.employees], [employee, null]);
@@ -791,8 +832,8 @@ describe("generation", () => {
           });
           const instances = [
             module.create(globalObject),
-            utils.wrapperForImpl(module.createImpl(globalObject)),
-            utils.wrapperForImpl(createdImpl),
+            webidl2js.wrapperForImpl(module.createImpl(globalObject)),
+            webidl2js.wrapperForImpl(createdImpl),
             module.setup(
               Object.create(
                 globalObject[module === child ? "ObservableArraysChild" : "ObservableArrays"]
@@ -804,7 +845,7 @@ describe("generation", () => {
           for (const instance of instances) {
             instance.names.push("one");
             instance.numbers.push(2.5);
-            const implementation = utils.implForWrapper(instance);
+            const implementation = webidl2js.implForWrapper(instance);
             assert.deepEqual(implementation.names, ["one"]);
             assert.deepEqual(implementation.numbers, [2]);
             assert.equal(Object.getPrototypeOf(instance.names), globalObject.Array.prototype);
@@ -882,7 +923,7 @@ describe("generation", () => {
         BrandCheckParent,
         BrandCheckGrandchild,
         BrandCheckSibling,
-        utils,
+        webidl2js,
         globalObject,
         wrapper,
         impl;
@@ -899,11 +940,11 @@ describe("generation", () => {
         BrandCheckParent = require(path.resolve(outputDir, "BrandCheckParent.js"));
         BrandCheckGrandchild = require(path.resolve(outputDir, "BrandCheckGrandchild.js"));
         BrandCheckSibling = require(path.resolve(outputDir, "BrandCheckSibling.js"));
-        utils = require(path.resolve(outputDir, "utils.js"));
+        webidl2js = require(path.resolve(outputDir, "webidl2js-api.js"));
         globalObject = vm.runInNewContext("globalThis");
         install(globalObject);
         wrapper = new globalObject.BrandCheck();
-        impl = utils.implForWrapper(wrapper);
+        impl = webidl2js.implForWrapper(wrapper);
       });
 
       test("uses IDL ancestry independently of implementation inheritance", () => {
@@ -969,12 +1010,13 @@ describe("generation", () => {
       });
 
       test("rejects inherited or copied properties, transparent and revoked proxies, and primitives", () => {
+        const { wrapperSymbol } = require(path.resolve(outputDir, "webidl2js-internals.js"));
         const revocable = Proxy.revocable(wrapper, {});
         revocable.revoke();
         const invalid = [
           Object.create(wrapper),
           Object.defineProperties({}, Object.getOwnPropertyDescriptors(wrapper)),
-          { [utils.wrapperSymbol]: wrapper },
+          { [wrapperSymbol]: wrapper },
           new Proxy(wrapper, {}),
           revocable.proxy,
           undefined,
@@ -1030,10 +1072,13 @@ describe("generation", () => {
         const customWrapper = Object.create(globalObject.BrandCheck.prototype);
         assert.equal(BrandCheck.setup(customWrapper, globalObject), customWrapper);
         assert.equal(BrandCheck.is(customWrapper), true);
-        assert.equal(utils.wrapperForImpl(utils.implForWrapper(customWrapper)), customWrapper);
+        assert.equal(
+          webidl2js.wrapperForImpl(webidl2js.implForWrapper(customWrapper)),
+          customWrapper,
+        );
 
         for (const newImpl of [BrandCheck.new(globalObject), BrandCheck.createImpl(globalObject)]) {
-          const newWrapper = utils.wrapperForImpl(newImpl);
+          const newWrapper = webidl2js.wrapperForImpl(newImpl);
           assert.equal(BrandCheck.is(newWrapper), true);
           assert.equal(BrandCheckParent.is(newWrapper), true);
           assert.equal(newImpl.wrapperSeenDuringInit, newWrapper);
@@ -1064,7 +1109,7 @@ describe("generation", () => {
           require("./${entry}.js");
           const Parent = require("./CircularParent.js");
           const Child = require("./CircularChild.js");
-          const utils = require("./utils.js");
+          const webidl2js = require("./webidl2js-api.js");
           const globalObject = vm.runInNewContext("globalThis");
           Parent.install(globalObject, ["Window"]);
           Child.install(globalObject, ["Window"]);
@@ -1074,7 +1119,7 @@ describe("generation", () => {
           assert.equal(Child.is(child), true);
           assert.equal(Child.is(parent), false);
           parent.accept(child);
-          assert.equal(utils.implForWrapper(parent).child, utils.implForWrapper(child));
+          assert.equal(webidl2js.implForWrapper(parent).child, webidl2js.implForWrapper(child));
         `,
           ],
           { cwd: outputDir, stdio: "pipe" },
@@ -1085,11 +1130,11 @@ describe("generation", () => {
     describe("iterators retain implementations", () => {
       function createIterable(name, values) {
         const generated = require(path.resolve(outputDir, `${name}.js`));
-        const utils = require(path.resolve(outputDir, "utils.js"));
+        const webidl2js = require(path.resolve(outputDir, "webidl2js-api.js"));
         const globalObject = vm.runInNewContext("globalThis");
         generated.install(globalObject, ["Window"]);
         const wrapper = generated.create(globalObject, [], { values });
-        return { globalObject, wrapper, impl: utils.implForWrapper(wrapper), utils };
+        return { globalObject, wrapper, impl: webidl2js.implForWrapper(wrapper), webidl2js };
       }
 
       test("pair iterators and forEach() expose wrappers and observe mutations", () => {
@@ -1098,12 +1143,12 @@ describe("generation", () => {
         require(path.resolve(outputDir, "BrandCheckParent.js")).install(globalObject, ["Window"]);
         BrandCheck.install(globalObject, ["Window"]);
         const value = new globalObject.BrandCheck();
-        const utils = require(path.resolve(outputDir, "utils.js"));
-        const values = [["first", utils.implForWrapper(value)]];
+        const webidl2js = require(path.resolve(outputDir, "webidl2js-api.js"));
+        const values = [["first", webidl2js.implForWrapper(value)]];
         const { wrapper } = createIterable("BrandCheckIterable", values);
         const iterator = wrapper.entries();
         assert.deepEqual(iterator.next().value, ["first", value]);
-        values.push(["second", utils.implForWrapper(value)]);
+        values.push(["second", webidl2js.implForWrapper(value)]);
         assert.deepEqual(iterator.next().value, ["second", value]);
         assert.equal(iterator.next().done, true);
         assert.deepEqual([...wrapper.keys()], ["first", "second"]);
@@ -1116,7 +1161,7 @@ describe("generation", () => {
           assert.equal(receiver, wrapper);
           calls.push([key, entry]);
           if (key === "second") {
-            values.push(["third", utils.implForWrapper(value)]);
+            values.push(["third", webidl2js.implForWrapper(value)]);
           }
         }, thisArg);
         assert.deepEqual(calls, [
@@ -1143,15 +1188,17 @@ describe("generation", () => {
       }
 
       test("async pair iterators convert arguments, wrap values, serialize next(), and run return steps", async () => {
-        const { wrapper, impl, utils } = createIterable("BrandCheckAsyncIterable", [["skip", {}]]);
+        const { wrapper, impl, webidl2js } = createIterable("BrandCheckAsyncIterable", [
+          ["skip", {}],
+        ]);
         const BrandCheck = require(path.resolve(outputDir, "BrandCheck.js"));
         const globalObject = vm.runInNewContext("globalThis");
         require(path.resolve(outputDir, "BrandCheckParent.js")).install(globalObject, ["Window"]);
         BrandCheck.install(globalObject, ["Window"]);
         const value = new globalObject.BrandCheck();
         impl.values.push(
-          ["first", utils.implForWrapper(value)],
-          ["second", utils.implForWrapper(value)],
+          ["first", webidl2js.implForWrapper(value)],
+          ["second", webidl2js.implForWrapper(value)],
         );
         const iterator = wrapper.entries("1");
         assert.equal(impl.offset, 1);
@@ -1196,14 +1243,14 @@ describe("generation", () => {
     describe("legacy platform object property access", () => {
       test("brands the final proxy but leaves its backing target unbranded", () => {
         const URLList = require(path.resolve(outputDir, "URLList.js"));
-        const utils = require(path.resolve(outputDir, "utils.js"));
+        const webidl2js = require(path.resolve(outputDir, "webidl2js-api.js"));
         const globalObject = vm.runInNewContext("globalThis");
         URLList.install(globalObject, ["Window"]);
         const target = Object.create(globalObject.URLList.prototype);
         const wrapper = URLList.setup(target, globalObject, [], { values: ["zero"] });
-        const impl = utils.implForWrapper(wrapper);
+        const impl = webidl2js.implForWrapper(wrapper);
         assert.notEqual(wrapper, target);
-        assert.equal(utils.implForWrapper(target), impl);
+        assert.equal(webidl2js.implForWrapper(target), impl);
         assert.equal(impl.wrapperSeenDuringInit, wrapper);
         assert.equal(URLList.is(wrapper), true);
         for (const receiver of [target, Object.create(wrapper), new Proxy(wrapper, {})]) {
@@ -1664,24 +1711,24 @@ describe("generation", () => {
       test("optimizes internally created wrappers with delayed implementation initialization", () => {
         const { globalObject } = createLegacyPlatformObject("HTMLCollection", {});
         const generated = require(path.resolve(outputDir, "HTMLCollection.js"));
-        const utils = require(path.resolve(outputDir, "utils.js"));
+        const webidl2js = require(path.resolve(outputDir, "webidl2js-api.js"));
         const implementation = generated.new(globalObject);
         implementation._indexed = [];
         implementation._named = {};
         implementation.indexedCalls = [];
         implementation.namedCalls = [];
-        const wrapper = utils.wrapperForImpl(implementation);
+        const wrapper = webidl2js.wrapperForImpl(implementation);
         assert.equal(wrapper.length, 0);
         assert.deepEqual(implementation.namedCalls, []);
       });
 
       test("optimizes public constructors and separate supported-name checks", () => {
         const generated = require(path.resolve(outputDir, "NamedProperties.js"));
-        const utils = require(path.resolve(outputDir, "utils.js"));
+        const webidl2js = require(path.resolve(outputDir, "webidl2js-api.js"));
         const globalObject = vm.runInNewContext("globalThis");
         generated.install(globalObject, ["Window"]);
         const wrapper = new globalObject.NamedProperties();
-        const implementation = utils.implForWrapper(wrapper);
+        const implementation = webidl2js.implForWrapper(wrapper);
         implementation.entries.set("length", "named length");
         assert.equal(wrapper.length, 1);
         assert.equal(Object.getOwnPropertyDescriptor(wrapper, "length"), undefined);
@@ -1766,6 +1813,7 @@ describe("generation", () => {
             const reflectURL = idl.extAttrs.find((attr) => attr.name === "ReflectURL");
             if (reflectURL) {
               const whatwgURL = this.addImport("whatwg-url");
+              const convertUSVString = this.addImport("webidl-conversions", "USVString");
               return {
                 get: `
                   const value = ${implObj}.getAttributeNS(null, "${attrName}");
@@ -1773,7 +1821,7 @@ describe("generation", () => {
                     return "";
                   }
                   const urlRecord = ${whatwgURL}.parseURL(value, { baseURL: "http://localhost:8080/" });
-                  return urlRecord === null ? conversions.USVString(value) : ${whatwgURL}.serializeURL(urlRecord);
+                  return urlRecord === null ? ${convertUSVString}(value) : ${whatwgURL}.serializeURL(urlRecord);
                 `,
                 set: `
                   ${implObj}.setAttributeNS(null, "${attrName}", V);
@@ -1807,11 +1855,44 @@ describe("generation", () => {
     }
   });
 
-  test("utils.js", () => {
-    const input = fs.readFileSync(path.resolve(rootDir, "lib/output/utils.js"), {
-      encoding: "utf-8",
+  for (const file of ["webidl2js-api.js", "webidl2js-internals.js"]) {
+    test(file, () => {
+      const input = fs.readFileSync(path.resolve(rootDir, "lib/output", file), "utf-8");
+      const output = fs.readFileSync(path.resolve(outputDir, file), "utf-8");
+      assert.equal(output, input);
     });
-    const output = fs.readFileSync(path.resolve(outputDir, "utils.js"), { encoding: "utf-8" });
-    assert.equal(output, input);
+  }
+
+  test("the generated API shares exactly the public helpers with the wrappers", () => {
+    const api = require(path.resolve(outputDir, "webidl2js-api.js"));
+    const internals = require(path.resolve(outputDir, "webidl2js-internals.js"));
+    const names = [
+      "wrapperForImpl",
+      "tryWrapperForImpl",
+      "implForWrapper",
+      "tryImplForWrapper",
+      "supportsPropertyIndex",
+      "supportedPropertyIndices",
+      "indexedGet",
+      "indexedSetNew",
+      "indexedSetExisting",
+      "supportsPropertyName",
+      "supportedPropertyNames",
+      "namedGet",
+      "namedSetNew",
+      "namedSetExisting",
+      "namedDelete",
+      "asyncIteratorInit",
+      "asyncIteratorNext",
+      "asyncIteratorReturn",
+      "asyncIteratorEOI",
+      "observableArraySet",
+      "observableArrayDelete",
+    ];
+    assert.deepEqual(Object.keys(api).sort(), names.sort());
+    for (const name of names) {
+      assert.notEqual(api[name], undefined, name);
+      assert.equal(api[name], internals[name], name);
+    }
   });
 });

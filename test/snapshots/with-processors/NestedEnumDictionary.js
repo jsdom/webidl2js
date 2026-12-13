@@ -1,7 +1,7 @@
 "use strict";
 
-const conversions = require("webidl-conversions");
-const utils = require("./utils.js");
+const $conversions = require("webidl-conversions");
+const $webidl2js = require("./webidl2js-internals.js");
 
 const EnumDictionary = require("./EnumDictionary.js");
 

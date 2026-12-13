@@ -1,7 +1,7 @@
 "use strict";
 
-const conversions = require("webidl-conversions");
-const utils = require("./utils.js");
+const $conversions = require("webidl-conversions");
+const $webidl2js = require("./webidl2js-internals.js");
 
 const Function = require("./Function.js");
 const URLCallback = require("./URLCallback.js");
@@ -35,7 +35,7 @@ exports._convertInherit = (globalObject, obj, ret, { context = "The provided val
     const key = "urlHandler";
     let value = obj === undefined || obj === null ? undefined : obj[key];
     if (value !== undefined) {
-      if (!utils.isObject(value)) {
+      if (!$webidl2js.isObject(value)) {
         value = null;
       } else {
         value = URLHandlerNonNull.convert(globalObject, value, {

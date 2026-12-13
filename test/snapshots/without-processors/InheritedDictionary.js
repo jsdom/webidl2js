@@ -1,7 +1,7 @@
 "use strict";
 
-const conversions = require("webidl-conversions");
-const utils = require("./utils.js");
+const $conversions = require("webidl-conversions");
+const $webidl2js = require("./webidl2js-internals.js");
 
 const URL = require("./URL.js");
 const Dictionary = require("./Dictionary.js");
@@ -13,7 +13,7 @@ exports._convertInherit = (globalObject, obj, ret, { context = "The provided val
     const key = "alpha";
     let value = obj === undefined || obj === null ? undefined : obj[key];
     if (value !== undefined) {
-      value = conversions["DOMString"](value, {
+      value = $conversions["DOMString"](value, {
         context: `${context}'s 'alpha' member`,
         globals: globalObject,
       });
@@ -28,13 +28,13 @@ exports._convertInherit = (globalObject, obj, ret, { context = "The provided val
     const key = "empty";
     let value = obj === undefined || obj === null ? undefined : obj[key];
     if (value !== undefined) {
-      if (!utils.isObject(value)) {
+      if (!$webidl2js.isObject(value)) {
         throw new globalObject.TypeError(`${context}'s 'empty' member is not an iterable object.`);
       } else {
         const V = [];
         const tmp = value;
         for (let nextItem of tmp) {
-          nextItem = conversions["DOMString"](nextItem, {
+          nextItem = $conversions["DOMString"](nextItem, {
             context: `${context}'s 'empty' member's element`,
             globals: globalObject,
           });
@@ -54,7 +54,7 @@ exports._convertInherit = (globalObject, obj, ret, { context = "The provided val
     const key = "negativeInfinity";
     let value = obj === undefined || obj === null ? undefined : obj[key];
     if (value !== undefined) {
-      value = conversions["unrestricted double"](value, {
+      value = $conversions["unrestricted double"](value, {
         context: `${context}'s 'negativeInfinity' member`,
         globals: globalObject,
       });
@@ -69,7 +69,7 @@ exports._convertInherit = (globalObject, obj, ret, { context = "The provided val
     const key = "notANumber";
     let value = obj === undefined || obj === null ? undefined : obj[key];
     if (value !== undefined) {
-      value = conversions["unrestricted double"](value, {
+      value = $conversions["unrestricted double"](value, {
         context: `${context}'s 'notANumber' member`,
         globals: globalObject,
       });
@@ -99,7 +99,7 @@ exports._convertInherit = (globalObject, obj, ret, { context = "The provided val
     const key = "number";
     let value = obj === undefined || obj === null ? undefined : obj[key];
     if (value !== undefined) {
-      value = conversions["long"](value, {
+      value = $conversions["long"](value, {
         context: `${context}'s 'number' member`,
         globals: globalObject,
       });
@@ -114,7 +114,7 @@ exports._convertInherit = (globalObject, obj, ret, { context = "The provided val
     const key = "positiveInfinity";
     let value = obj === undefined || obj === null ? undefined : obj[key];
     if (value !== undefined) {
-      value = conversions["unrestricted double"](value, {
+      value = $conversions["unrestricted double"](value, {
         context: `${context}'s 'positiveInfinity' member`,
         globals: globalObject,
       });
@@ -129,7 +129,7 @@ exports._convertInherit = (globalObject, obj, ret, { context = "The provided val
     const key = "zebra";
     let value = obj === undefined || obj === null ? undefined : obj[key];
     if (value !== undefined) {
-      value = conversions["boolean"](value, {
+      value = $conversions["boolean"](value, {
         context: `${context}'s 'zebra' member`,
         globals: globalObject,
       });

@@ -1,7 +1,7 @@
 "use strict";
 
-const conversions = require("webidl-conversions");
-const utils = require("./utils.js");
+const $conversions = require("webidl-conversions");
+const $webidl2js = require("./webidl2js-internals.js");
 
 const VoidFunction = require("./VoidFunction.js");
 const $enumerablePrototypeMembers = [
@@ -12,15 +12,15 @@ const $enumerablePrototypeMembers = [
   "groups",
   "numbers",
 ];
-const ctorRegistrySymbol = utils.ctorRegistrySymbol;
+const ctorRegistrySymbol = $webidl2js.ctorRegistrySymbol;
 
 const interfaceName = "ObservableArrays";
 
-const $interfaceDescriptor = utils.createInterfaceDescriptor();
+const $interfaceDescriptor = $webidl2js.createInterfaceDescriptor();
 exports.interfaceDescriptor = $interfaceDescriptor;
 
 function $requireImpl(wrapper, globalObject, context) {
-  return utils.requireImplForWrapper(
+  return $webidl2js.requireImplForWrapper(
     wrapper,
     $interfaceDescriptor,
     globalObject,
@@ -30,13 +30,13 @@ function $requireImpl(wrapper, globalObject, context) {
 }
 
 exports.is = (value) => {
-  return utils.implForWrapperWithInterface(value, $interfaceDescriptor) !== null;
+  return $webidl2js.implForWrapperWithInterface(value, $interfaceDescriptor) !== null;
 };
 exports.isImpl = (value) => {
-  return utils.isObject(value) && value instanceof Impl.implementation;
+  return $webidl2js.isObject(value) && value instanceof Impl.implementation;
 };
 exports.convert = (globalObject, value, { context = "The provided value" } = {}) => {
-  const impl = utils.implForWrapperWithInterface(value, $interfaceDescriptor);
+  const impl = $webidl2js.implForWrapperWithInterface(value, $interfaceDescriptor);
   if (impl !== null) {
     return impl;
   }
@@ -49,7 +49,7 @@ function makeWrapper(globalObject, newTarget) {
     proto = newTarget.prototype;
   }
 
-  if (!utils.isObject(proto)) {
+  if (!$webidl2js.isObject(proto)) {
     proto = globalObject[ctorRegistrySymbol]["ObservableArrays"].prototype;
   }
 
@@ -63,13 +63,13 @@ exports.create = (globalObject, constructorArgs, privateData) => {
 
 exports.createImpl = (globalObject, constructorArgs, privateData) => {
   const wrapper = exports.create(globalObject, constructorArgs, privateData);
-  return utils.implForWrapper(wrapper);
+  return $webidl2js.implForWrapper(wrapper);
 };
 
 exports._internalSetup = (wrapper, globalObject) => {};
 exports._initializeObservableArrays = (impl, globalObject) => {
-  utils.initObservableArray(impl, globalObject, "names", (value) => {
-    value = conversions["DOMString"](value, {
+  $webidl2js.initObservableArray(impl, globalObject, "names", (value) => {
+    value = $conversions["DOMString"](value, {
       context: `Failed to modify the 'names' observable array on 'ObservableArrays': The provided value`,
       globals: globalObject,
     });
@@ -77,8 +77,8 @@ exports._initializeObservableArrays = (impl, globalObject) => {
     return value;
   });
 
-  utils.initObservableArray(impl, globalObject, "readonlyNames", (value) => {
-    value = conversions["DOMString"](value, {
+  $webidl2js.initObservableArray(impl, globalObject, "readonlyNames", (value) => {
+    value = $conversions["DOMString"](value, {
       context: `Failed to modify the 'readonlyNames' observable array on 'ObservableArrays': The provided value`,
       globals: globalObject,
     });
@@ -86,7 +86,7 @@ exports._initializeObservableArrays = (impl, globalObject) => {
     return value;
   });
 
-  utils.initObservableArray(impl, globalObject, "employees", (value) => {
+  $webidl2js.initObservableArray(impl, globalObject, "employees", (value) => {
     if (value === null || value === undefined) {
       value = null;
     } else {
@@ -97,7 +97,7 @@ exports._initializeObservableArrays = (impl, globalObject) => {
     return value;
   });
 
-  utils.initObservableArray(impl, globalObject, "callbacks", (value) => {
+  $webidl2js.initObservableArray(impl, globalObject, "callbacks", (value) => {
     value = VoidFunction.convert(globalObject, value, {
       context: `Failed to modify the 'callbacks' observable array on 'ObservableArrays': The provided value`,
     });
@@ -105,8 +105,8 @@ exports._initializeObservableArrays = (impl, globalObject) => {
     return value;
   });
 
-  utils.initObservableArray(impl, globalObject, "groups", (value) => {
-    if (!utils.isObject(value)) {
+  $webidl2js.initObservableArray(impl, globalObject, "groups", (value) => {
+    if (!$webidl2js.isObject(value)) {
       throw new globalObject.TypeError(
         `Failed to modify the 'groups' observable array on 'ObservableArrays': The provided value is not an iterable object.`,
       );
@@ -114,7 +114,7 @@ exports._initializeObservableArrays = (impl, globalObject) => {
       const V = [];
       const tmp = value;
       for (let nextItem of tmp) {
-        nextItem = conversions["DOMString"](nextItem, {
+        nextItem = $conversions["DOMString"](nextItem, {
           context: `Failed to modify the 'groups' observable array on 'ObservableArrays': The provided value's element`,
           globals: globalObject,
         });
@@ -127,8 +127,8 @@ exports._initializeObservableArrays = (impl, globalObject) => {
     return value;
   });
 
-  utils.initObservableArray(impl, globalObject, "numbers", (value) => {
-    value = conversions["long"](value, {
+  $webidl2js.initObservableArray(impl, globalObject, "numbers", (value) => {
+    value = $conversions["long"](value, {
       context: `Failed to modify the 'numbers' observable array on 'ObservableArrays': The provided value`,
       globals: globalObject,
     });
@@ -142,8 +142,8 @@ exports.setup = (wrapper, globalObject, constructorArgs = [], privateData = {}) 
   exports._internalSetup(wrapper, globalObject);
   const impl = new Impl.implementation(globalObject, constructorArgs, privateData);
 
-  utils.registerWrapper(wrapper, impl, $interfaceDescriptor);
-  impl[utils.wrapperSymbol] = wrapper;
+  $webidl2js.registerWrapper(wrapper, impl, $interfaceDescriptor);
+  impl[$webidl2js.wrapperSymbol] = wrapper;
   exports._initializeObservableArrays(impl, globalObject);
   if (Impl.init) {
     Impl.init(impl);
@@ -157,8 +157,8 @@ exports.new = (globalObject, newTarget) => {
   exports._internalSetup(wrapper, globalObject);
   const impl = Object.create(Impl.implementation.prototype);
 
-  utils.registerWrapper(wrapper, impl, $interfaceDescriptor);
-  impl[utils.wrapperSymbol] = wrapper;
+  $webidl2js.registerWrapper(wrapper, impl, $interfaceDescriptor);
+  impl[$webidl2js.wrapperSymbol] = wrapper;
   exports._initializeObservableArrays(impl, globalObject);
   if (Impl.init) {
     Impl.init(impl);
@@ -173,7 +173,7 @@ exports.install = (globalObject, globalNames) => {
     return;
   }
 
-  const ctorRegistry = utils.initCtorRegistry(globalObject);
+  const ctorRegistry = $webidl2js.initCtorRegistry(globalObject);
   class ObservableArrays {
     constructor() {
       return exports.setup(Object.create(new.target.prototype), globalObject, undefined);
@@ -181,13 +181,13 @@ exports.install = (globalObject, globalNames) => {
 
     get names() {
       const $impl = $requireImpl(this ?? globalObject, globalObject, "get names");
-      return utils.getObservableArray($impl, "names");
+      return $webidl2js.getObservableArray($impl, "names");
     }
 
     set names(V) {
       const $impl = $requireImpl(this ?? globalObject, globalObject, "set names");
       let value = V;
-      if (!utils.isObject(value)) {
+      if (!$webidl2js.isObject(value)) {
         throw new globalObject.TypeError(
           `Failed to set the 'names' property on 'ObservableArrays': The provided value is not an iterable object.`,
         );
@@ -195,7 +195,7 @@ exports.install = (globalObject, globalNames) => {
         const V = [];
         const tmp = value;
         for (let nextItem of tmp) {
-          nextItem = conversions["DOMString"](nextItem, {
+          nextItem = $conversions["DOMString"](nextItem, {
             context: `Failed to set the 'names' property on 'ObservableArrays': The provided value's element`,
             globals: globalObject,
           });
@@ -205,23 +205,23 @@ exports.install = (globalObject, globalNames) => {
         value = V;
       }
 
-      utils.setObservableArray($impl, "names", value);
+      $webidl2js.setObservableArray($impl, "names", value);
     }
 
     get readonlyNames() {
       const $impl = $requireImpl(this ?? globalObject, globalObject, "get readonlyNames");
-      return utils.getObservableArray($impl, "readonlyNames");
+      return $webidl2js.getObservableArray($impl, "readonlyNames");
     }
 
     get employees() {
       const $impl = $requireImpl(this ?? globalObject, globalObject, "get employees");
-      return utils.getObservableArray($impl, "employees");
+      return $webidl2js.getObservableArray($impl, "employees");
     }
 
     set employees(V) {
       const $impl = $requireImpl(this ?? globalObject, globalObject, "set employees");
       let value = V;
-      if (!utils.isObject(value)) {
+      if (!$webidl2js.isObject(value)) {
         throw new globalObject.TypeError(
           `Failed to set the 'employees' property on 'ObservableArrays': The provided value is not an iterable object.`,
         );
@@ -241,18 +241,18 @@ exports.install = (globalObject, globalNames) => {
         value = V;
       }
 
-      utils.setObservableArray($impl, "employees", value);
+      $webidl2js.setObservableArray($impl, "employees", value);
     }
 
     get callbacks() {
       const $impl = $requireImpl(this ?? globalObject, globalObject, "get callbacks");
-      return utils.getObservableArray($impl, "callbacks");
+      return $webidl2js.getObservableArray($impl, "callbacks");
     }
 
     set callbacks(V) {
       const $impl = $requireImpl(this ?? globalObject, globalObject, "set callbacks");
       let value = V;
-      if (!utils.isObject(value)) {
+      if (!$webidl2js.isObject(value)) {
         throw new globalObject.TypeError(
           `Failed to set the 'callbacks' property on 'ObservableArrays': The provided value is not an iterable object.`,
         );
@@ -269,18 +269,18 @@ exports.install = (globalObject, globalNames) => {
         value = V;
       }
 
-      utils.setObservableArray($impl, "callbacks", value);
+      $webidl2js.setObservableArray($impl, "callbacks", value);
     }
 
     get groups() {
       const $impl = $requireImpl(this ?? globalObject, globalObject, "get groups");
-      return utils.getObservableArray($impl, "groups");
+      return $webidl2js.getObservableArray($impl, "groups");
     }
 
     set groups(V) {
       const $impl = $requireImpl(this ?? globalObject, globalObject, "set groups");
       let value = V;
-      if (!utils.isObject(value)) {
+      if (!$webidl2js.isObject(value)) {
         throw new globalObject.TypeError(
           `Failed to set the 'groups' property on 'ObservableArrays': The provided value is not an iterable object.`,
         );
@@ -288,7 +288,7 @@ exports.install = (globalObject, globalNames) => {
         const V = [];
         const tmp = value;
         for (let nextItem of tmp) {
-          if (!utils.isObject(nextItem)) {
+          if (!$webidl2js.isObject(nextItem)) {
             throw new globalObject.TypeError(
               `Failed to set the 'groups' property on 'ObservableArrays': The provided value's element is not an iterable object.`,
             );
@@ -296,7 +296,7 @@ exports.install = (globalObject, globalNames) => {
             const V = [];
             const tmp = nextItem;
             for (let nextItem of tmp) {
-              nextItem = conversions["DOMString"](nextItem, {
+              nextItem = $conversions["DOMString"](nextItem, {
                 context: `Failed to set the 'groups' property on 'ObservableArrays': The provided value's element's element`,
                 globals: globalObject,
               });
@@ -311,18 +311,18 @@ exports.install = (globalObject, globalNames) => {
         value = V;
       }
 
-      utils.setObservableArray($impl, "groups", value);
+      $webidl2js.setObservableArray($impl, "groups", value);
     }
 
     get numbers() {
       const $impl = $requireImpl(this ?? globalObject, globalObject, "get numbers");
-      return utils.getObservableArray($impl, "numbers");
+      return $webidl2js.getObservableArray($impl, "numbers");
     }
 
     set numbers(V) {
       const $impl = $requireImpl(this ?? globalObject, globalObject, "set numbers");
       let value = V;
-      if (!utils.isObject(value)) {
+      if (!$webidl2js.isObject(value)) {
         throw new globalObject.TypeError(
           `Failed to set the 'numbers' property on 'ObservableArrays': The provided value is not an iterable object.`,
         );
@@ -330,7 +330,7 @@ exports.install = (globalObject, globalNames) => {
         const V = [];
         const tmp = value;
         for (let nextItem of tmp) {
-          nextItem = conversions["long"](nextItem, {
+          nextItem = $conversions["long"](nextItem, {
             context: `Failed to set the 'numbers' property on 'ObservableArrays': The provided value's element`,
             globals: globalObject,
           });
@@ -340,10 +340,10 @@ exports.install = (globalObject, globalNames) => {
         value = V;
       }
 
-      utils.setObservableArray($impl, "numbers", value);
+      $webidl2js.setObservableArray($impl, "numbers", value);
     }
   }
-  utils.makeEnumerable(ObservableArrays.prototype, $enumerablePrototypeMembers);
+  $webidl2js.makeEnumerable(ObservableArrays.prototype, $enumerablePrototypeMembers);
   Object.defineProperties(ObservableArrays.prototype, {
     [Symbol.toStringTag]: { value: "ObservableArrays", configurable: true },
   });

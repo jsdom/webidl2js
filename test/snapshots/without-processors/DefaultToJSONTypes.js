@@ -1,7 +1,7 @@
 "use strict";
 
-const conversions = require("webidl-conversions");
-const utils = require("./utils.js");
+const $conversions = require("webidl-conversions");
+const $webidl2js = require("./webidl2js-internals.js");
 
 const $enumerablePrototypeMembers = [
   "toJSON",
@@ -24,15 +24,15 @@ const $enumerablePrototypeMembers = [
   "nonJSONCallbackInterface",
   "buffer",
 ];
-const ctorRegistrySymbol = utils.ctorRegistrySymbol;
+const ctorRegistrySymbol = $webidl2js.ctorRegistrySymbol;
 
 const interfaceName = "DefaultToJSONTypes";
 
-const $interfaceDescriptor = utils.createInterfaceDescriptor();
+const $interfaceDescriptor = $webidl2js.createInterfaceDescriptor();
 exports.interfaceDescriptor = $interfaceDescriptor;
 
 function $requireImpl(wrapper, globalObject, context) {
-  return utils.requireImplForWrapper(
+  return $webidl2js.requireImplForWrapper(
     wrapper,
     $interfaceDescriptor,
     globalObject,
@@ -42,13 +42,13 @@ function $requireImpl(wrapper, globalObject, context) {
 }
 
 exports.is = (value) => {
-  return utils.implForWrapperWithInterface(value, $interfaceDescriptor) !== null;
+  return $webidl2js.implForWrapperWithInterface(value, $interfaceDescriptor) !== null;
 };
 exports.isImpl = (value) => {
-  return utils.isObject(value) && value instanceof Impl.implementation;
+  return $webidl2js.isObject(value) && value instanceof Impl.implementation;
 };
 exports.convert = (globalObject, value, { context = "The provided value" } = {}) => {
-  const impl = utils.implForWrapperWithInterface(value, $interfaceDescriptor);
+  const impl = $webidl2js.implForWrapperWithInterface(value, $interfaceDescriptor);
   if (impl !== null) {
     return impl;
   }
@@ -61,7 +61,7 @@ function makeWrapper(globalObject, newTarget) {
     proto = newTarget.prototype;
   }
 
-  if (!utils.isObject(proto)) {
+  if (!$webidl2js.isObject(proto)) {
     proto = globalObject[ctorRegistrySymbol]["DefaultToJSONTypes"].prototype;
   }
 
@@ -75,7 +75,7 @@ exports.create = (globalObject, constructorArgs, privateData) => {
 
 exports.createImpl = (globalObject, constructorArgs, privateData) => {
   const wrapper = exports.create(globalObject, constructorArgs, privateData);
-  return utils.implForWrapper(wrapper);
+  return $webidl2js.implForWrapper(wrapper);
 };
 
 exports._internalSetup = (wrapper, globalObject) => {};
@@ -86,8 +86,8 @@ exports.setup = (wrapper, globalObject, constructorArgs = [], privateData = {}) 
   exports._internalSetup(wrapper, globalObject);
   const impl = new Impl.implementation(globalObject, constructorArgs, privateData);
 
-  utils.registerWrapper(wrapper, impl, $interfaceDescriptor);
-  impl[utils.wrapperSymbol] = wrapper;
+  $webidl2js.registerWrapper(wrapper, impl, $interfaceDescriptor);
+  impl[$webidl2js.wrapperSymbol] = wrapper;
   if (Impl.init) {
     Impl.init(impl);
   }
@@ -100,8 +100,8 @@ exports.new = (globalObject, newTarget) => {
   exports._internalSetup(wrapper, globalObject);
   const impl = Object.create(Impl.implementation.prototype);
 
-  utils.registerWrapper(wrapper, impl, $interfaceDescriptor);
-  impl[utils.wrapperSymbol] = wrapper;
+  $webidl2js.registerWrapper(wrapper, impl, $interfaceDescriptor);
+  impl[$webidl2js.wrapperSymbol] = wrapper;
   if (Impl.init) {
     Impl.init(impl);
   }
@@ -115,7 +115,7 @@ exports.install = (globalObject, globalNames) => {
     return;
   }
 
-  const ctorRegistry = utils.initCtorRegistry(globalObject);
+  const ctorRegistry = $webidl2js.initCtorRegistry(globalObject);
   class DefaultToJSONTypes {
     constructor() {
       throw new globalObject.TypeError("Illegal constructor");
@@ -123,77 +123,77 @@ exports.install = (globalObject, globalNames) => {
 
     toJSON() {
       const $impl = $requireImpl(this ?? globalObject, globalObject, "toJSON");
-      return utils.newObjectInRealm(globalObject, {
-        text: utils.tryWrapperForImpl($impl["text"]),
-        enumValue: utils.tryWrapperForImpl($impl["enumValue"]),
-        inherited: utils.tryWrapperForImpl($impl["inherited"]),
-        interfaceUnion: utils.tryWrapperForImpl($impl["interfaceUnion"]),
-        sequenceValue: utils.tryWrapperForImpl($impl["sequenceValue"]),
-        frozenEnums: utils.tryWrapperForImpl($impl["frozenEnums"]),
-        recordValue: utils.tryWrapperForImpl($impl["recordValue"]),
-        dictionaryValue: utils.tryWrapperForImpl($impl["dictionaryValue"]),
-        recursiveDictionary: utils.tryWrapperForImpl($impl["recursiveDictionary"]),
+      return $webidl2js.newObjectInRealm(globalObject, {
+        text: $webidl2js.tryWrapperForImpl($impl["text"]),
+        enumValue: $webidl2js.tryWrapperForImpl($impl["enumValue"]),
+        inherited: $webidl2js.tryWrapperForImpl($impl["inherited"]),
+        interfaceUnion: $webidl2js.tryWrapperForImpl($impl["interfaceUnion"]),
+        sequenceValue: $webidl2js.tryWrapperForImpl($impl["sequenceValue"]),
+        frozenEnums: $webidl2js.tryWrapperForImpl($impl["frozenEnums"]),
+        recordValue: $webidl2js.tryWrapperForImpl($impl["recordValue"]),
+        dictionaryValue: $webidl2js.tryWrapperForImpl($impl["dictionaryValue"]),
+        recursiveDictionary: $webidl2js.tryWrapperForImpl($impl["recursiveDictionary"]),
       });
     }
 
     get text() {
       const $impl = $requireImpl(this ?? globalObject, globalObject, "get text");
-      return utils.tryWrapperForImpl($impl["text"]);
+      return $webidl2js.tryWrapperForImpl($impl["text"]);
     }
 
     get enumValue() {
       const $impl = $requireImpl(this ?? globalObject, globalObject, "get enumValue");
-      return utils.tryWrapperForImpl($impl["enumValue"]);
+      return $webidl2js.tryWrapperForImpl($impl["enumValue"]);
     }
 
     get inherited() {
       const $impl = $requireImpl(this ?? globalObject, globalObject, "get inherited");
-      return utils.tryWrapperForImpl($impl["inherited"]);
+      return $webidl2js.tryWrapperForImpl($impl["inherited"]);
     }
 
     get interfaceUnion() {
       const $impl = $requireImpl(this ?? globalObject, globalObject, "get interfaceUnion");
-      return utils.tryWrapperForImpl($impl["interfaceUnion"]);
+      return $webidl2js.tryWrapperForImpl($impl["interfaceUnion"]);
     }
 
     get sequenceValue() {
       const $impl = $requireImpl(this ?? globalObject, globalObject, "get sequenceValue");
-      return utils.tryWrapperForImpl($impl["sequenceValue"]);
+      return $webidl2js.tryWrapperForImpl($impl["sequenceValue"]);
     }
 
     get frozenEnums() {
       const $impl = $requireImpl(this ?? globalObject, globalObject, "get frozenEnums");
-      return utils.tryWrapperForImpl($impl["frozenEnums"]);
+      return $webidl2js.tryWrapperForImpl($impl["frozenEnums"]);
     }
 
     get recordValue() {
       const $impl = $requireImpl(this ?? globalObject, globalObject, "get recordValue");
-      return utils.tryWrapperForImpl($impl["recordValue"]);
+      return $webidl2js.tryWrapperForImpl($impl["recordValue"]);
     }
 
     get dictionaryValue() {
       const $impl = $requireImpl(this ?? globalObject, globalObject, "get dictionaryValue");
-      return utils.tryWrapperForImpl($impl["dictionaryValue"]);
+      return $webidl2js.tryWrapperForImpl($impl["dictionaryValue"]);
     }
 
     get recursiveDictionary() {
       const $impl = $requireImpl(this ?? globalObject, globalObject, "get recursiveDictionary");
-      return utils.tryWrapperForImpl($impl["recursiveDictionary"]);
+      return $webidl2js.tryWrapperForImpl($impl["recursiveDictionary"]);
     }
 
     get nonJSONInterface() {
       const $impl = $requireImpl(this ?? globalObject, globalObject, "get nonJSONInterface");
-      return utils.tryWrapperForImpl($impl["nonJSONInterface"]);
+      return $webidl2js.tryWrapperForImpl($impl["nonJSONInterface"]);
     }
 
     get nonJSONStatic() {
       const $impl = $requireImpl(this ?? globalObject, globalObject, "get nonJSONStatic");
-      return utils.tryWrapperForImpl($impl["nonJSONStatic"]);
+      return $webidl2js.tryWrapperForImpl($impl["nonJSONStatic"]);
     }
 
     get nonJSONDictionary() {
       const $impl = $requireImpl(this ?? globalObject, globalObject, "get nonJSONDictionary");
-      return utils.tryWrapperForImpl($impl["nonJSONDictionary"]);
+      return $webidl2js.tryWrapperForImpl($impl["nonJSONDictionary"]);
     }
 
     get nonJSONRecursiveDictionary() {
@@ -202,22 +202,22 @@ exports.install = (globalObject, globalNames) => {
         globalObject,
         "get nonJSONRecursiveDictionary",
       );
-      return utils.tryWrapperForImpl($impl["nonJSONRecursiveDictionary"]);
+      return $webidl2js.tryWrapperForImpl($impl["nonJSONRecursiveDictionary"]);
     }
 
     get nonJSONSequence() {
       const $impl = $requireImpl(this ?? globalObject, globalObject, "get nonJSONSequence");
-      return utils.tryWrapperForImpl($impl["nonJSONSequence"]);
+      return $webidl2js.tryWrapperForImpl($impl["nonJSONSequence"]);
     }
 
     get nonJSONFrozenArray() {
       const $impl = $requireImpl(this ?? globalObject, globalObject, "get nonJSONFrozenArray");
-      return utils.tryWrapperForImpl($impl["nonJSONFrozenArray"]);
+      return $webidl2js.tryWrapperForImpl($impl["nonJSONFrozenArray"]);
     }
 
     get nonJSONRecord() {
       const $impl = $requireImpl(this ?? globalObject, globalObject, "get nonJSONRecord");
-      return utils.tryWrapperForImpl($impl["nonJSONRecord"]);
+      return $webidl2js.tryWrapperForImpl($impl["nonJSONRecord"]);
     }
 
     get nonJSONCallbackInterface() {
@@ -226,7 +226,7 @@ exports.install = (globalObject, globalNames) => {
         globalObject,
         "get nonJSONCallbackInterface",
       );
-      return utils.tryWrapperForImpl($impl["nonJSONCallbackInterface"]);
+      return $webidl2js.tryWrapperForImpl($impl["nonJSONCallbackInterface"]);
     }
 
     get buffer() {
@@ -234,7 +234,7 @@ exports.install = (globalObject, globalNames) => {
       return $impl["buffer"];
     }
   }
-  utils.makeEnumerable(DefaultToJSONTypes.prototype, $enumerablePrototypeMembers);
+  $webidl2js.makeEnumerable(DefaultToJSONTypes.prototype, $enumerablePrototypeMembers);
   Object.defineProperties(DefaultToJSONTypes.prototype, {
     [Symbol.toStringTag]: { value: "DefaultToJSONTypes", configurable: true },
   });

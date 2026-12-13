@@ -1,7 +1,7 @@
 "use strict";
 
-const conversions = require("webidl-conversions");
-const utils = require("./utils.js");
+const $conversions = require("webidl-conversions");
+const $webidl2js = require("./webidl2js-internals.js");
 
 const RequestDestination = require("./RequestDestination.js");
 const URL = require("./URL.js");
@@ -24,15 +24,15 @@ const $enumerablePrototypeMembers = [
   "buf",
   "time",
 ];
-const ctorRegistrySymbol = utils.ctorRegistrySymbol;
+const ctorRegistrySymbol = $webidl2js.ctorRegistrySymbol;
 
 const interfaceName = "TypedefsAndUnions";
 
-const $interfaceDescriptor = utils.createInterfaceDescriptor();
+const $interfaceDescriptor = $webidl2js.createInterfaceDescriptor();
 exports.interfaceDescriptor = $interfaceDescriptor;
 
 function $requireImpl(wrapper, globalObject, context) {
-  return utils.requireImplForWrapper(
+  return $webidl2js.requireImplForWrapper(
     wrapper,
     $interfaceDescriptor,
     globalObject,
@@ -42,13 +42,13 @@ function $requireImpl(wrapper, globalObject, context) {
 }
 
 exports.is = (value) => {
-  return utils.implForWrapperWithInterface(value, $interfaceDescriptor) !== null;
+  return $webidl2js.implForWrapperWithInterface(value, $interfaceDescriptor) !== null;
 };
 exports.isImpl = (value) => {
-  return utils.isObject(value) && value instanceof Impl.implementation;
+  return $webidl2js.isObject(value) && value instanceof Impl.implementation;
 };
 exports.convert = (globalObject, value, { context = "The provided value" } = {}) => {
-  const impl = utils.implForWrapperWithInterface(value, $interfaceDescriptor);
+  const impl = $webidl2js.implForWrapperWithInterface(value, $interfaceDescriptor);
   if (impl !== null) {
     return impl;
   }
@@ -61,7 +61,7 @@ function makeWrapper(globalObject, newTarget) {
     proto = newTarget.prototype;
   }
 
-  if (!utils.isObject(proto)) {
+  if (!$webidl2js.isObject(proto)) {
     proto = globalObject[ctorRegistrySymbol]["TypedefsAndUnions"].prototype;
   }
 
@@ -75,7 +75,7 @@ exports.create = (globalObject, constructorArgs, privateData) => {
 
 exports.createImpl = (globalObject, constructorArgs, privateData) => {
   const wrapper = exports.create(globalObject, constructorArgs, privateData);
-  return utils.implForWrapper(wrapper);
+  return $webidl2js.implForWrapper(wrapper);
 };
 
 exports._internalSetup = (wrapper, globalObject) => {};
@@ -86,8 +86,8 @@ exports.setup = (wrapper, globalObject, constructorArgs = [], privateData = {}) 
   exports._internalSetup(wrapper, globalObject);
   const impl = new Impl.implementation(globalObject, constructorArgs, privateData);
 
-  utils.registerWrapper(wrapper, impl, $interfaceDescriptor);
-  impl[utils.wrapperSymbol] = wrapper;
+  $webidl2js.registerWrapper(wrapper, impl, $interfaceDescriptor);
+  impl[$webidl2js.wrapperSymbol] = wrapper;
   if (Impl.init) {
     Impl.init(impl);
   }
@@ -100,8 +100,8 @@ exports.new = (globalObject, newTarget) => {
   exports._internalSetup(wrapper, globalObject);
   const impl = Object.create(Impl.implementation.prototype);
 
-  utils.registerWrapper(wrapper, impl, $interfaceDescriptor);
-  impl[utils.wrapperSymbol] = wrapper;
+  $webidl2js.registerWrapper(wrapper, impl, $interfaceDescriptor);
+  impl[$webidl2js.wrapperSymbol] = wrapper;
   if (Impl.init) {
     Impl.init(impl);
   }
@@ -115,7 +115,7 @@ exports.install = (globalObject, globalNames) => {
     return;
   }
 
-  const ctorRegistry = utils.initCtorRegistry(globalObject);
+  const ctorRegistry = $webidl2js.initCtorRegistry(globalObject);
   class TypedefsAndUnions {
     constructor() {
       throw new globalObject.TypeError("Illegal constructor");
@@ -132,13 +132,13 @@ exports.install = (globalObject, globalNames) => {
       {
         let curArg = arguments[0];
         if (typeof curArg === "number") {
-          curArg = conversions["double"](curArg, {
+          curArg = $conversions["double"](curArg, {
             context: `Failed to execute 'numOrStrConsumer' on 'TypedefsAndUnions': parameter 1`,
             globals: globalObject,
             clamp: true,
           });
         } else {
-          curArg = conversions["DOMString"](curArg, {
+          curArg = $conversions["DOMString"](curArg, {
             context: `Failed to execute 'numOrStrConsumer' on 'TypedefsAndUnions': parameter 1`,
             globals: globalObject,
           });
@@ -162,7 +162,7 @@ exports.install = (globalObject, globalNames) => {
           curArg = null;
         } else {
           if (typeof curArg === "number") {
-            curArg = conversions["double"](curArg, {
+            curArg = $conversions["double"](curArg, {
               context: `Failed to execute 'numOrEnumConsumer' on 'TypedefsAndUnions': parameter 1`,
               globals: globalObject,
             });
@@ -191,14 +191,14 @@ exports.install = (globalObject, globalNames) => {
           curArg = null;
         } else {
           if (typeof curArg === "number") {
-            curArg = conversions["double"](curArg, {
+            curArg = $conversions["double"](curArg, {
               context: `Failed to execute 'numOrStrOrNullConsumer' on 'TypedefsAndUnions': parameter 1`,
               globals: globalObject,
               clamp: true,
               enforceRange: true,
             });
           } else {
-            curArg = conversions["DOMString"](curArg, {
+            curArg = $conversions["DOMString"](curArg, {
               context: `Failed to execute 'numOrStrOrNullConsumer' on 'TypedefsAndUnions': parameter 1`,
               globals: globalObject,
               enforceRange: true,
@@ -224,16 +224,16 @@ exports.install = (globalObject, globalNames) => {
           curArg = null;
         } else {
           if (URL.is(curArg)) {
-            curArg = utils.implForWrapper(curArg);
+            curArg = $webidl2js.implForWrapper(curArg);
           } else if (typeof curArg === "number") {
-            curArg = conversions["double"](curArg, {
+            curArg = $conversions["double"](curArg, {
               context: `Failed to execute 'numOrStrOrURLOrNullConsumer' on 'TypedefsAndUnions': parameter 1`,
               globals: globalObject,
               clamp: true,
               enforceRange: true,
             });
           } else {
-            curArg = conversions["DOMString"](curArg, {
+            curArg = $conversions["DOMString"](curArg, {
               context: `Failed to execute 'numOrStrOrURLOrNullConsumer' on 'TypedefsAndUnions': parameter 1`,
               globals: globalObject,
               enforceRange: true,
@@ -255,15 +255,15 @@ exports.install = (globalObject, globalNames) => {
       const args = [];
       {
         let curArg = arguments[0];
-        if (utils.isObject(curArg)) {
-          curArg = utils.tryImplForWrapper(curArg);
+        if ($webidl2js.isObject(curArg)) {
+          curArg = $webidl2js.tryImplForWrapper(curArg);
         } else if (typeof curArg === "number") {
-          curArg = conversions["double"](curArg, {
+          curArg = $conversions["double"](curArg, {
             context: `Failed to execute 'numOrObjConsumer' on 'TypedefsAndUnions': parameter 1`,
             globals: globalObject,
           });
         } else {
-          curArg = conversions["double"](curArg, {
+          curArg = $conversions["double"](curArg, {
             context: `Failed to execute 'numOrObjConsumer' on 'TypedefsAndUnions': parameter 1`,
             globals: globalObject,
           });
@@ -283,7 +283,7 @@ exports.install = (globalObject, globalNames) => {
       const args = [];
       {
         let curArg = arguments[0];
-        if (!utils.isObject(curArg)) {
+        if (!$webidl2js.isObject(curArg)) {
           throw new globalObject.TypeError(
             `Failed to execute 'urlMapInnerConsumer' on 'TypedefsAndUnions': parameter 1 is not an object.`,
           );
@@ -294,7 +294,7 @@ exports.install = (globalObject, globalNames) => {
             if (desc && desc.enumerable) {
               let typedKey = key;
 
-              typedKey = conversions["USVString"](typedKey, {
+              typedKey = $conversions["USVString"](typedKey, {
                 context: `Failed to execute 'urlMapInnerConsumer' on 'TypedefsAndUnions': parameter 1's key`,
                 globals: globalObject,
               });
@@ -328,7 +328,7 @@ exports.install = (globalObject, globalNames) => {
         if (curArg === null || curArg === undefined) {
           curArg = null;
         } else {
-          if (!utils.isObject(curArg)) {
+          if (!$webidl2js.isObject(curArg)) {
             throw new globalObject.TypeError(
               `Failed to execute 'urlMapConsumer' on 'TypedefsAndUnions': parameter 1 is not an object.`,
             );
@@ -339,7 +339,7 @@ exports.install = (globalObject, globalNames) => {
               if (desc && desc.enumerable) {
                 let typedKey = key;
 
-                typedKey = conversions["USVString"](typedKey, {
+                typedKey = $conversions["USVString"](typedKey, {
                   context: `Failed to execute 'urlMapConsumer' on 'TypedefsAndUnions': parameter 1's key`,
                   globals: globalObject,
                 });
@@ -372,14 +372,14 @@ exports.install = (globalObject, globalNames) => {
       {
         let curArg = arguments[0];
         if (URL.is(curArg)) {
-          curArg = utils.implForWrapper(curArg);
-        } else if (utils.isArrayBuffer(curArg)) {
-          curArg = conversions["ArrayBuffer"](curArg, {
+          curArg = $webidl2js.implForWrapper(curArg);
+        } else if ($webidl2js.isArrayBuffer(curArg)) {
+          curArg = $conversions["ArrayBuffer"](curArg, {
             context: `Failed to execute 'bufferSourceOrURLConsumer' on 'TypedefsAndUnions': parameter 1`,
             globals: globalObject,
           });
         } else if (ArrayBuffer.isView(curArg)) {
-          curArg = conversions["ArrayBufferView"](curArg, {
+          curArg = $conversions["ArrayBufferView"](curArg, {
             context: `Failed to execute 'bufferSourceOrURLConsumer' on 'TypedefsAndUnions': parameter 1`,
             globals: globalObject,
           });
@@ -411,12 +411,12 @@ exports.install = (globalObject, globalNames) => {
           curArg = null;
         } else {
           if (ArrayBuffer.isView(curArg)) {
-            curArg = conversions["ArrayBufferView"](curArg, {
+            curArg = $conversions["ArrayBufferView"](curArg, {
               context: `Failed to execute 'arrayBufferViewOrURLMapConsumer' on 'TypedefsAndUnions': parameter 1`,
               globals: globalObject,
             });
-          } else if (utils.isObject(curArg)) {
-            if (!utils.isObject(curArg)) {
+          } else if ($webidl2js.isObject(curArg)) {
+            if (!$webidl2js.isObject(curArg)) {
               throw new globalObject.TypeError(
                 `Failed to execute 'arrayBufferViewOrURLMapConsumer' on 'TypedefsAndUnions': parameter 1 record is not an object.`,
               );
@@ -427,7 +427,7 @@ exports.install = (globalObject, globalNames) => {
                 if (desc && desc.enumerable) {
                   let typedKey = key;
 
-                  typedKey = conversions["USVString"](typedKey, {
+                  typedKey = $conversions["USVString"](typedKey, {
                     context: `Failed to execute 'arrayBufferViewOrURLMapConsumer' on 'TypedefsAndUnions': parameter 1 record's key`,
                     globals: globalObject,
                   });
@@ -465,7 +465,7 @@ exports.install = (globalObject, globalNames) => {
       {
         let curArg = arguments[0];
         if (ArrayBuffer.isView(curArg)) {
-          curArg = conversions["ArrayBufferView"](curArg, {
+          curArg = $conversions["ArrayBufferView"](curArg, {
             context: `Failed to execute 'arrayBufferViewDupConsumer' on 'TypedefsAndUnions': parameter 1`,
             globals: globalObject,
           });
@@ -493,13 +493,13 @@ exports.install = (globalObject, globalNames) => {
       const args = [];
       {
         let curArg = arguments[0];
-        if (utils.isArrayBuffer(curArg)) {
-          curArg = conversions["ArrayBuffer"](curArg, {
+        if ($webidl2js.isArrayBuffer(curArg)) {
+          curArg = $conversions["ArrayBuffer"](curArg, {
             context: `Failed to execute 'arrayBufferOrSharedArrayBufferConsumer' on 'TypedefsAndUnions': parameter 1`,
             globals: globalObject,
           });
-        } else if (utils.isSharedArrayBuffer(curArg)) {
-          curArg = conversions["SharedArrayBuffer"](curArg, {
+        } else if ($webidl2js.isSharedArrayBuffer(curArg)) {
+          curArg = $conversions["SharedArrayBuffer"](curArg, {
             context: `Failed to execute 'arrayBufferOrSharedArrayBufferConsumer' on 'TypedefsAndUnions': parameter 1`,
             globals: globalObject,
           });
@@ -532,12 +532,12 @@ exports.install = (globalObject, globalNames) => {
             context: `Failed to execute 'callbackFunctionOrNumConsumer' on 'TypedefsAndUnions': parameter 1 callback function`,
           });
         } else if (typeof curArg === "number") {
-          curArg = conversions["double"](curArg, {
+          curArg = $conversions["double"](curArg, {
             context: `Failed to execute 'callbackFunctionOrNumConsumer' on 'TypedefsAndUnions': parameter 1`,
             globals: globalObject,
           });
         } else {
-          curArg = conversions["double"](curArg, {
+          curArg = $conversions["double"](curArg, {
             context: `Failed to execute 'callbackFunctionOrNumConsumer' on 'TypedefsAndUnions': parameter 1`,
             globals: globalObject,
           });
@@ -561,17 +561,17 @@ exports.install = (globalObject, globalNames) => {
       const args = [];
       {
         let curArg = arguments[0];
-        if (utils.isObject(curArg)) {
+        if ($webidl2js.isObject(curArg)) {
           curArg = AsyncCallbackInterface.convert(globalObject, curArg, {
             context: `Failed to execute 'callbackInterfaceOrNumConsumer' on 'TypedefsAndUnions': parameter 1 callback interface`,
           });
         } else if (typeof curArg === "number") {
-          curArg = conversions["double"](curArg, {
+          curArg = $conversions["double"](curArg, {
             context: `Failed to execute 'callbackInterfaceOrNumConsumer' on 'TypedefsAndUnions': parameter 1`,
             globals: globalObject,
           });
         } else {
-          curArg = conversions["double"](curArg, {
+          curArg = $conversions["double"](curArg, {
             context: `Failed to execute 'callbackInterfaceOrNumConsumer' on 'TypedefsAndUnions': parameter 1`,
             globals: globalObject,
           });
@@ -583,23 +583,23 @@ exports.install = (globalObject, globalNames) => {
 
     get buf() {
       const $impl = $requireImpl(this ?? globalObject, globalObject, "get buf");
-      return utils.tryWrapperForImpl($impl["buf"]);
+      return $webidl2js.tryWrapperForImpl($impl["buf"]);
     }
 
     set buf(V) {
       const $impl = $requireImpl(this ?? globalObject, globalObject, "set buf");
-      if (utils.isArrayBuffer(V)) {
-        V = conversions["ArrayBuffer"](V, {
+      if ($webidl2js.isArrayBuffer(V)) {
+        V = $conversions["ArrayBuffer"](V, {
           context: `Failed to set the 'buf' property on 'TypedefsAndUnions': The provided value`,
           globals: globalObject,
         });
       } else if (ArrayBuffer.isView(V) && V.constructor.name === "Uint8Array") {
-        V = conversions["Uint8Array"](V, {
+        V = $conversions["Uint8Array"](V, {
           context: `Failed to set the 'buf' property on 'TypedefsAndUnions': The provided value`,
           globals: globalObject,
         });
       } else if (ArrayBuffer.isView(V) && V.constructor.name === "Uint16Array") {
-        V = conversions["Uint16Array"](V, {
+        V = $conversions["Uint16Array"](V, {
           context: `Failed to set the 'buf' property on 'TypedefsAndUnions': The provided value`,
           globals: globalObject,
         });
@@ -619,7 +619,7 @@ exports.install = (globalObject, globalNames) => {
     set time(V) {
       const $impl = $requireImpl(this ?? globalObject, globalObject, "set time");
 
-      V = conversions["unsigned long long"](V, {
+      V = $conversions["unsigned long long"](V, {
         context: `Failed to set the 'time' property on 'TypedefsAndUnions': The provided value`,
         globals: globalObject,
       });
@@ -627,7 +627,7 @@ exports.install = (globalObject, globalNames) => {
       $impl["time"] = V;
     }
   }
-  utils.makeEnumerable(TypedefsAndUnions.prototype, $enumerablePrototypeMembers);
+  $webidl2js.makeEnumerable(TypedefsAndUnions.prototype, $enumerablePrototypeMembers);
   Object.defineProperties(TypedefsAndUnions.prototype, {
     [Symbol.toStringTag]: { value: "TypedefsAndUnions", configurable: true },
   });

@@ -1,7 +1,7 @@
 "use strict";
 
-const conversions = require("webidl-conversions");
-const utils = require("./utils.js");
+const $conversions = require("webidl-conversions");
+const $webidl2js = require("./webidl2js-internals.js");
 
 const URL = require("./URL.js");
 const URLSearchParams = require("./URLSearchParams.js");
@@ -11,7 +11,7 @@ exports._convertInherit = (globalObject, obj, ret, { context = "The provided val
     const key = "boolWithDefault";
     let value = obj === undefined || obj === null ? undefined : obj[key];
     if (value !== undefined) {
-      value = conversions["boolean"](value, {
+      value = $conversions["boolean"](value, {
         context: `${context}'s 'boolWithDefault' member`,
         globals: globalObject,
       });
@@ -40,7 +40,7 @@ exports._convertInherit = (globalObject, obj, ret, { context = "The provided val
     const key = "seq";
     let value = obj === undefined || obj === null ? undefined : obj[key];
     if (value !== undefined) {
-      if (!utils.isObject(value)) {
+      if (!$webidl2js.isObject(value)) {
         throw new globalObject.TypeError(`${context}'s 'seq' member is not an iterable object.`);
       } else {
         const V = [];
@@ -63,7 +63,7 @@ exports._convertInherit = (globalObject, obj, ret, { context = "The provided val
     const key = "vanillaString";
     let value = obj === undefined || obj === null ? undefined : obj[key];
     if (value !== undefined) {
-      value = conversions["DOMString"](value, {
+      value = $conversions["DOMString"](value, {
         context: `${context}'s 'vanillaString' member`,
         globals: globalObject,
       });

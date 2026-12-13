@@ -1,7 +1,7 @@
 "use strict";
 
-const conversions = require("webidl-conversions");
-const utils = require("./utils.js");
+const $conversions = require("webidl-conversions");
+const $webidl2js = require("./webidl2js-internals.js");
 
 const URL = require("./URL.js");
 const $enumerablePrototypeMembers = [
@@ -15,15 +15,15 @@ const $enumerablePrototypeMembers = [
   "defaultSequenceConsumer",
   "asyncSequencePassthrough",
 ];
-const ctorRegistrySymbol = utils.ctorRegistrySymbol;
+const ctorRegistrySymbol = $webidl2js.ctorRegistrySymbol;
 
 const interfaceName = "SeqAndRec";
 
-const $interfaceDescriptor = utils.createInterfaceDescriptor();
+const $interfaceDescriptor = $webidl2js.createInterfaceDescriptor();
 exports.interfaceDescriptor = $interfaceDescriptor;
 
 function $requireImpl(wrapper, globalObject, context) {
-  return utils.requireImplForWrapper(
+  return $webidl2js.requireImplForWrapper(
     wrapper,
     $interfaceDescriptor,
     globalObject,
@@ -33,13 +33,13 @@ function $requireImpl(wrapper, globalObject, context) {
 }
 
 exports.is = (value) => {
-  return utils.implForWrapperWithInterface(value, $interfaceDescriptor) !== null;
+  return $webidl2js.implForWrapperWithInterface(value, $interfaceDescriptor) !== null;
 };
 exports.isImpl = (value) => {
-  return utils.isObject(value) && value instanceof Impl.implementation;
+  return $webidl2js.isObject(value) && value instanceof Impl.implementation;
 };
 exports.convert = (globalObject, value, { context = "The provided value" } = {}) => {
-  const impl = utils.implForWrapperWithInterface(value, $interfaceDescriptor);
+  const impl = $webidl2js.implForWrapperWithInterface(value, $interfaceDescriptor);
   if (impl !== null) {
     return impl;
   }
@@ -52,7 +52,7 @@ function makeWrapper(globalObject, newTarget) {
     proto = newTarget.prototype;
   }
 
-  if (!utils.isObject(proto)) {
+  if (!$webidl2js.isObject(proto)) {
     proto = globalObject[ctorRegistrySymbol]["SeqAndRec"].prototype;
   }
 
@@ -66,7 +66,7 @@ exports.create = (globalObject, constructorArgs, privateData) => {
 
 exports.createImpl = (globalObject, constructorArgs, privateData) => {
   const wrapper = exports.create(globalObject, constructorArgs, privateData);
-  return utils.implForWrapper(wrapper);
+  return $webidl2js.implForWrapper(wrapper);
 };
 
 exports._internalSetup = (wrapper, globalObject) => {};
@@ -77,8 +77,8 @@ exports.setup = (wrapper, globalObject, constructorArgs = [], privateData = {}) 
   exports._internalSetup(wrapper, globalObject);
   const impl = new Impl.implementation(globalObject, constructorArgs, privateData);
 
-  utils.registerWrapper(wrapper, impl, $interfaceDescriptor);
-  impl[utils.wrapperSymbol] = wrapper;
+  $webidl2js.registerWrapper(wrapper, impl, $interfaceDescriptor);
+  impl[$webidl2js.wrapperSymbol] = wrapper;
   if (Impl.init) {
     Impl.init(impl);
   }
@@ -91,8 +91,8 @@ exports.new = (globalObject, newTarget) => {
   exports._internalSetup(wrapper, globalObject);
   const impl = Object.create(Impl.implementation.prototype);
 
-  utils.registerWrapper(wrapper, impl, $interfaceDescriptor);
-  impl[utils.wrapperSymbol] = wrapper;
+  $webidl2js.registerWrapper(wrapper, impl, $interfaceDescriptor);
+  impl[$webidl2js.wrapperSymbol] = wrapper;
   if (Impl.init) {
     Impl.init(impl);
   }
@@ -106,7 +106,7 @@ exports.install = (globalObject, globalNames) => {
     return;
   }
 
-  const ctorRegistry = utils.initCtorRegistry(globalObject);
+  const ctorRegistry = $webidl2js.initCtorRegistry(globalObject);
   class SeqAndRec {
     constructor() {
       return exports.setup(Object.create(new.target.prototype), globalObject, undefined);
@@ -122,7 +122,7 @@ exports.install = (globalObject, globalNames) => {
       const args = [];
       {
         let curArg = arguments[0];
-        if (!utils.isObject(curArg)) {
+        if (!$webidl2js.isObject(curArg)) {
           throw new globalObject.TypeError(
             `Failed to execute 'recordConsumer' on 'SeqAndRec': parameter 1 is not an object.`,
           );
@@ -133,14 +133,14 @@ exports.install = (globalObject, globalNames) => {
             if (desc && desc.enumerable) {
               let typedKey = key;
 
-              typedKey = conversions["USVString"](typedKey, {
+              typedKey = $conversions["USVString"](typedKey, {
                 context: `Failed to execute 'recordConsumer' on 'SeqAndRec': parameter 1's key`,
                 globals: globalObject,
               });
 
               let typedValue = curArg[key];
 
-              typedValue = conversions["double"](typedValue, {
+              typedValue = $conversions["double"](typedValue, {
                 context: `Failed to execute 'recordConsumer' on 'SeqAndRec': parameter 1's value`,
                 globals: globalObject,
               });
@@ -165,7 +165,7 @@ exports.install = (globalObject, globalNames) => {
       const args = [];
       {
         let curArg = arguments[0];
-        if (!utils.isObject(curArg)) {
+        if (!$webidl2js.isObject(curArg)) {
           throw new globalObject.TypeError(
             `Failed to execute 'recordConsumer2' on 'SeqAndRec': parameter 1 is not an object.`,
           );
@@ -176,7 +176,7 @@ exports.install = (globalObject, globalNames) => {
             if (desc && desc.enumerable) {
               let typedKey = key;
 
-              typedKey = conversions["USVString"](typedKey, {
+              typedKey = $conversions["USVString"](typedKey, {
                 context: `Failed to execute 'recordConsumer2' on 'SeqAndRec': parameter 1's key`,
                 globals: globalObject,
               });
@@ -207,7 +207,7 @@ exports.install = (globalObject, globalNames) => {
       const args = [];
       {
         let curArg = arguments[0];
-        if (!utils.isObject(curArg)) {
+        if (!$webidl2js.isObject(curArg)) {
           throw new globalObject.TypeError(
             `Failed to execute 'sequenceConsumer' on 'SeqAndRec': parameter 1 is not an iterable object.`,
           );
@@ -215,7 +215,7 @@ exports.install = (globalObject, globalNames) => {
           const V = [];
           const tmp = curArg;
           for (let nextItem of tmp) {
-            nextItem = conversions["USVString"](nextItem, {
+            nextItem = $conversions["USVString"](nextItem, {
               context: `Failed to execute 'sequenceConsumer' on 'SeqAndRec': parameter 1's element`,
               globals: globalObject,
             });
@@ -239,7 +239,7 @@ exports.install = (globalObject, globalNames) => {
       const args = [];
       {
         let curArg = arguments[0];
-        if (!utils.isObject(curArg)) {
+        if (!$webidl2js.isObject(curArg)) {
           throw new globalObject.TypeError(
             `Failed to execute 'sequenceConsumer2' on 'SeqAndRec': parameter 1 is not an iterable object.`,
           );
@@ -247,7 +247,7 @@ exports.install = (globalObject, globalNames) => {
           const V = [];
           const tmp = curArg;
           for (let nextItem of tmp) {
-            nextItem = utils.tryImplForWrapper(nextItem);
+            nextItem = $webidl2js.tryImplForWrapper(nextItem);
 
             V.push(nextItem);
           }
@@ -268,11 +268,11 @@ exports.install = (globalObject, globalNames) => {
       const args = [];
       {
         let curArg = arguments[0];
-        curArg = utils.convertAsyncSequence(
+        curArg = $webidl2js.convertAsyncSequence(
           globalObject,
           curArg,
           function (item) {
-            item = conversions["USVString"](item, {
+            item = $conversions["USVString"](item, {
               context: `Failed to execute 'asyncSequenceConsumer' on 'SeqAndRec': parameter 1's element`,
               globals: globalObject,
             });
@@ -295,11 +295,11 @@ exports.install = (globalObject, globalNames) => {
       const args = [];
       {
         let curArg = arguments[0];
-        curArg = utils.convertAsyncSequence(
+        curArg = $webidl2js.convertAsyncSequence(
           globalObject,
           curArg,
           function (item) {
-            item = utils.tryImplForWrapper(item);
+            item = $webidl2js.tryImplForWrapper(item);
             return item;
           },
           `Failed to execute 'asyncSequenceConsumer2' on 'SeqAndRec': parameter 1`,
@@ -319,7 +319,7 @@ exports.install = (globalObject, globalNames) => {
       const args = [];
       {
         let curArg = arguments[0];
-        if (!utils.isObject(curArg)) {
+        if (!$webidl2js.isObject(curArg)) {
           throw new globalObject.TypeError(
             `Failed to execute 'frozenArrayConsumer' on 'SeqAndRec': parameter 1 is not an iterable object.`,
           );
@@ -327,7 +327,7 @@ exports.install = (globalObject, globalNames) => {
           const V = [];
           const tmp = curArg;
           for (let nextItem of tmp) {
-            nextItem = conversions["double"](nextItem, {
+            nextItem = $conversions["double"](nextItem, {
               context: `Failed to execute 'frozenArrayConsumer' on 'SeqAndRec': parameter 1's element`,
               globals: globalObject,
             });
@@ -348,7 +348,7 @@ exports.install = (globalObject, globalNames) => {
       {
         let curArg = arguments[0];
         if (curArg !== undefined) {
-          if (!utils.isObject(curArg)) {
+          if (!$webidl2js.isObject(curArg)) {
             throw new globalObject.TypeError(
               `Failed to execute 'defaultSequenceConsumer' on 'SeqAndRec': parameter 1 is not an iterable object.`,
             );
@@ -356,7 +356,7 @@ exports.install = (globalObject, globalNames) => {
             const V = [];
             const tmp = curArg;
             for (let nextItem of tmp) {
-              nextItem = conversions["DOMString"](nextItem, {
+              nextItem = $conversions["DOMString"](nextItem, {
                 context: `Failed to execute 'defaultSequenceConsumer' on 'SeqAndRec': parameter 1's element`,
                 globals: globalObject,
               });
@@ -383,11 +383,11 @@ exports.install = (globalObject, globalNames) => {
       const args = [];
       {
         let curArg = arguments[0];
-        curArg = utils.convertAsyncSequence(
+        curArg = $webidl2js.convertAsyncSequence(
           globalObject,
           curArg,
           function (item) {
-            item = conversions["double"](item, {
+            item = $conversions["double"](item, {
               context: `Failed to execute 'asyncSequencePassthrough' on 'SeqAndRec': parameter 1's element`,
               globals: globalObject,
             });
@@ -397,10 +397,10 @@ exports.install = (globalObject, globalNames) => {
         );
         args.push(curArg);
       }
-      return utils.tryWrapperForImpl($impl.asyncSequencePassthrough(...args));
+      return $webidl2js.tryWrapperForImpl($impl.asyncSequencePassthrough(...args));
     }
   }
-  utils.makeEnumerable(SeqAndRec.prototype, $enumerablePrototypeMembers);
+  $webidl2js.makeEnumerable(SeqAndRec.prototype, $enumerablePrototypeMembers);
   Object.defineProperties(SeqAndRec.prototype, {
     [Symbol.toStringTag]: { value: "SeqAndRec", configurable: true },
   });

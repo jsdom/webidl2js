@@ -1,7 +1,7 @@
 "use strict";
 
-const conversions = require("webidl-conversions");
-const utils = require("./utils.js");
+const $conversions = require("webidl-conversions");
+const $webidl2js = require("./webidl2js-internals.js");
 
 const $enumerablePrototypeMembers = [
   "voidPromiseConsumer",
@@ -10,15 +10,15 @@ const $enumerablePrototypeMembers = [
   "promiseAttribute",
 ];
 const $enumerableStaticMembers = ["staticPromiseOperation", "staticPromiseAttribute"];
-const ctorRegistrySymbol = utils.ctorRegistrySymbol;
+const ctorRegistrySymbol = $webidl2js.ctorRegistrySymbol;
 
 const interfaceName = "PromiseTypes";
 
-const $interfaceDescriptor = utils.createInterfaceDescriptor();
+const $interfaceDescriptor = $webidl2js.createInterfaceDescriptor();
 exports.interfaceDescriptor = $interfaceDescriptor;
 
 function $requireImpl(wrapper, globalObject, context) {
-  return utils.requireImplForWrapper(
+  return $webidl2js.requireImplForWrapper(
     wrapper,
     $interfaceDescriptor,
     globalObject,
@@ -28,13 +28,13 @@ function $requireImpl(wrapper, globalObject, context) {
 }
 
 exports.is = (value) => {
-  return utils.implForWrapperWithInterface(value, $interfaceDescriptor) !== null;
+  return $webidl2js.implForWrapperWithInterface(value, $interfaceDescriptor) !== null;
 };
 exports.isImpl = (value) => {
-  return utils.isObject(value) && value instanceof Impl.implementation;
+  return $webidl2js.isObject(value) && value instanceof Impl.implementation;
 };
 exports.convert = (globalObject, value, { context = "The provided value" } = {}) => {
-  const impl = utils.implForWrapperWithInterface(value, $interfaceDescriptor);
+  const impl = $webidl2js.implForWrapperWithInterface(value, $interfaceDescriptor);
   if (impl !== null) {
     return impl;
   }
@@ -47,7 +47,7 @@ function makeWrapper(globalObject, newTarget) {
     proto = newTarget.prototype;
   }
 
-  if (!utils.isObject(proto)) {
+  if (!$webidl2js.isObject(proto)) {
     proto = globalObject[ctorRegistrySymbol]["PromiseTypes"].prototype;
   }
 
@@ -61,14 +61,14 @@ exports.create = (globalObject, constructorArgs, privateData) => {
 
 exports.createImpl = (globalObject, constructorArgs, privateData) => {
   const wrapper = exports.create(globalObject, constructorArgs, privateData);
-  return utils.implForWrapper(wrapper);
+  return $webidl2js.implForWrapper(wrapper);
 };
 
 function getUnforgeables(globalObject) {
   let unforgeables = unforgeablesMap.get(globalObject);
   if (unforgeables === undefined) {
     unforgeables = Object.create(null);
-    utils.define(unforgeables, {
+    $webidl2js.define(unforgeables, {
       unforgeablePromiseOperation() {
         try {
           const $impl = $requireImpl(
@@ -76,7 +76,7 @@ function getUnforgeables(globalObject) {
             globalObject,
             "unforgeablePromiseOperation",
           );
-          return utils.tryWrapperForImpl($impl.unforgeablePromiseOperation());
+          return $webidl2js.tryWrapperForImpl($impl.unforgeablePromiseOperation());
         } catch (e) {
           return globalObject.Promise.reject(e);
         }
@@ -88,7 +88,7 @@ function getUnforgeables(globalObject) {
             globalObject,
             "get unforgeablePromiseAttribute",
           );
-          return utils.tryWrapperForImpl($impl["unforgeablePromiseAttribute"]);
+          return $webidl2js.tryWrapperForImpl($impl["unforgeablePromiseAttribute"]);
         } catch (e) {
           return globalObject.Promise.reject(e);
         }
@@ -104,7 +104,7 @@ function getUnforgeables(globalObject) {
 }
 
 exports._internalSetup = (wrapper, globalObject) => {
-  utils.define(wrapper, getUnforgeables(globalObject));
+  $webidl2js.define(wrapper, getUnforgeables(globalObject));
 };
 
 exports.setup = (wrapper, globalObject, constructorArgs = [], privateData = {}) => {
@@ -113,8 +113,8 @@ exports.setup = (wrapper, globalObject, constructorArgs = [], privateData = {}) 
   exports._internalSetup(wrapper, globalObject);
   const impl = new Impl.implementation(globalObject, constructorArgs, privateData);
 
-  utils.registerWrapper(wrapper, impl, $interfaceDescriptor);
-  impl[utils.wrapperSymbol] = wrapper;
+  $webidl2js.registerWrapper(wrapper, impl, $interfaceDescriptor);
+  impl[$webidl2js.wrapperSymbol] = wrapper;
   if (Impl.init) {
     Impl.init(impl);
   }
@@ -127,8 +127,8 @@ exports.new = (globalObject, newTarget) => {
   exports._internalSetup(wrapper, globalObject);
   const impl = Object.create(Impl.implementation.prototype);
 
-  utils.registerWrapper(wrapper, impl, $interfaceDescriptor);
-  impl[utils.wrapperSymbol] = wrapper;
+  $webidl2js.registerWrapper(wrapper, impl, $interfaceDescriptor);
+  impl[$webidl2js.wrapperSymbol] = wrapper;
   if (Impl.init) {
     Impl.init(impl);
   }
@@ -143,7 +143,7 @@ exports.install = (globalObject, globalNames) => {
     return;
   }
 
-  const ctorRegistry = utils.initCtorRegistry(globalObject);
+  const ctorRegistry = $webidl2js.initCtorRegistry(globalObject);
   class PromiseTypes {
     constructor() {
       throw new globalObject.TypeError("Illegal constructor");
@@ -184,7 +184,7 @@ exports.install = (globalObject, globalNames) => {
     promiseOperation() {
       try {
         const $impl = $requireImpl(this ?? globalObject, globalObject, "promiseOperation");
-        return utils.tryWrapperForImpl($impl.promiseOperation());
+        return $webidl2js.tryWrapperForImpl($impl.promiseOperation());
       } catch (e) {
         return globalObject.Promise.reject(e);
       }
@@ -193,7 +193,7 @@ exports.install = (globalObject, globalNames) => {
     get promiseAttribute() {
       try {
         const $impl = $requireImpl(this ?? globalObject, globalObject, "get promiseAttribute");
-        return utils.tryWrapperForImpl($impl["promiseAttribute"]);
+        return $webidl2js.tryWrapperForImpl($impl["promiseAttribute"]);
       } catch (e) {
         return globalObject.Promise.reject(e);
       }
@@ -201,7 +201,7 @@ exports.install = (globalObject, globalNames) => {
 
     static staticPromiseOperation() {
       try {
-        return utils.tryWrapperForImpl(Impl.implementation.staticPromiseOperation());
+        return $webidl2js.tryWrapperForImpl(Impl.implementation.staticPromiseOperation());
       } catch (e) {
         return globalObject.Promise.reject(e);
       }
@@ -209,17 +209,17 @@ exports.install = (globalObject, globalNames) => {
 
     static get staticPromiseAttribute() {
       try {
-        return utils.tryWrapperForImpl(Impl.implementation["staticPromiseAttribute"]);
+        return $webidl2js.tryWrapperForImpl(Impl.implementation["staticPromiseAttribute"]);
       } catch (e) {
         return globalObject.Promise.reject(e);
       }
     }
   }
-  utils.makeEnumerable(PromiseTypes.prototype, $enumerablePrototypeMembers);
+  $webidl2js.makeEnumerable(PromiseTypes.prototype, $enumerablePrototypeMembers);
   Object.defineProperties(PromiseTypes.prototype, {
     [Symbol.toStringTag]: { value: "PromiseTypes", configurable: true },
   });
-  utils.makeEnumerable(PromiseTypes, $enumerableStaticMembers);
+  $webidl2js.makeEnumerable(PromiseTypes, $enumerableStaticMembers);
   ctorRegistry[interfaceName] = PromiseTypes;
 
   Object.defineProperty(globalObject, interfaceName, {

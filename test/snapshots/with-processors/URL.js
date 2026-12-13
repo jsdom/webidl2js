@@ -1,7 +1,7 @@
 "use strict";
 
-const conversions = require("webidl-conversions");
-const utils = require("./utils.js");
+const $conversions = require("webidl-conversions");
+const $webidl2js = require("./webidl2js-internals.js");
 
 const $enumerablePrototypeMembers = [
   "toJSON",
@@ -19,15 +19,15 @@ const $enumerablePrototypeMembers = [
   "searchParams",
   "hash",
 ];
-const ctorRegistrySymbol = utils.ctorRegistrySymbol;
+const ctorRegistrySymbol = $webidl2js.ctorRegistrySymbol;
 
 const interfaceName = "URL";
 
-const $interfaceDescriptor = utils.createInterfaceDescriptor();
+const $interfaceDescriptor = $webidl2js.createInterfaceDescriptor();
 exports.interfaceDescriptor = $interfaceDescriptor;
 
 function $requireImpl(wrapper, globalObject, context) {
-  return utils.requireImplForWrapper(
+  return $webidl2js.requireImplForWrapper(
     wrapper,
     $interfaceDescriptor,
     globalObject,
@@ -37,13 +37,13 @@ function $requireImpl(wrapper, globalObject, context) {
 }
 
 exports.is = (value) => {
-  return utils.implForWrapperWithInterface(value, $interfaceDescriptor) !== null;
+  return $webidl2js.implForWrapperWithInterface(value, $interfaceDescriptor) !== null;
 };
 exports.isImpl = (value) => {
-  return utils.isObject(value) && value instanceof Impl.implementation;
+  return $webidl2js.isObject(value) && value instanceof Impl.implementation;
 };
 exports.convert = (globalObject, value, { context = "The provided value" } = {}) => {
-  const impl = utils.implForWrapperWithInterface(value, $interfaceDescriptor);
+  const impl = $webidl2js.implForWrapperWithInterface(value, $interfaceDescriptor);
   if (impl !== null) {
     return impl;
   }
@@ -56,7 +56,7 @@ function makeWrapper(globalObject, newTarget) {
     proto = newTarget.prototype;
   }
 
-  if (!utils.isObject(proto)) {
+  if (!$webidl2js.isObject(proto)) {
     proto = globalObject[ctorRegistrySymbol]["URL"].prototype;
   }
 
@@ -70,7 +70,7 @@ exports.create = (globalObject, constructorArgs, privateData) => {
 
 exports.createImpl = (globalObject, constructorArgs, privateData) => {
   const wrapper = exports.create(globalObject, constructorArgs, privateData);
-  return utils.implForWrapper(wrapper);
+  return $webidl2js.implForWrapper(wrapper);
 };
 
 exports._internalSetup = (wrapper, globalObject) => {};
@@ -81,8 +81,8 @@ exports.setup = (wrapper, globalObject, constructorArgs = [], privateData = {}) 
   exports._internalSetup(wrapper, globalObject);
   const impl = new Impl.implementation(globalObject, constructorArgs, privateData);
 
-  utils.registerWrapper(wrapper, impl, $interfaceDescriptor);
-  impl[utils.wrapperSymbol] = wrapper;
+  $webidl2js.registerWrapper(wrapper, impl, $interfaceDescriptor);
+  impl[$webidl2js.wrapperSymbol] = wrapper;
   if (Impl.init) {
     Impl.init(impl);
   }
@@ -95,8 +95,8 @@ exports.new = (globalObject, newTarget) => {
   exports._internalSetup(wrapper, globalObject);
   const impl = Object.create(Impl.implementation.prototype);
 
-  utils.registerWrapper(wrapper, impl, $interfaceDescriptor);
-  impl[utils.wrapperSymbol] = wrapper;
+  $webidl2js.registerWrapper(wrapper, impl, $interfaceDescriptor);
+  impl[$webidl2js.wrapperSymbol] = wrapper;
   if (Impl.init) {
     Impl.init(impl);
   }
@@ -110,7 +110,7 @@ exports.install = (globalObject, globalNames) => {
     return;
   }
 
-  const ctorRegistry = utils.initCtorRegistry(globalObject);
+  const ctorRegistry = $webidl2js.initCtorRegistry(globalObject);
   class URL {
     constructor(url) {
       if (arguments.length < 1) {
@@ -121,7 +121,7 @@ exports.install = (globalObject, globalNames) => {
       const args = [];
       {
         let curArg = arguments[0];
-        curArg = conversions["USVString"](curArg, {
+        curArg = $conversions["USVString"](curArg, {
           context: `Failed to construct 'URL': parameter 1`,
           globals: globalObject,
         });
@@ -130,7 +130,7 @@ exports.install = (globalObject, globalNames) => {
       {
         let curArg = arguments[1];
         if (curArg !== undefined) {
-          curArg = conversions["USVString"](curArg, {
+          curArg = $conversions["USVString"](curArg, {
             context: `Failed to construct 'URL': parameter 2`,
             globals: globalObject,
           });
@@ -153,7 +153,7 @@ exports.install = (globalObject, globalNames) => {
     set href(V) {
       const $impl = $requireImpl(this ?? globalObject, globalObject, "set href");
 
-      V = conversions["USVString"](V, {
+      V = $conversions["USVString"](V, {
         context: `Failed to set the 'href' property on 'URL': The provided value`,
         globals: globalObject,
       });
@@ -180,7 +180,7 @@ exports.install = (globalObject, globalNames) => {
     set protocol(V) {
       const $impl = $requireImpl(this ?? globalObject, globalObject, "set protocol");
 
-      V = conversions["USVString"](V, {
+      V = $conversions["USVString"](V, {
         context: `Failed to set the 'protocol' property on 'URL': The provided value`,
         globals: globalObject,
       });
@@ -196,7 +196,7 @@ exports.install = (globalObject, globalNames) => {
     set username(V) {
       const $impl = $requireImpl(this ?? globalObject, globalObject, "set username");
 
-      V = conversions["USVString"](V, {
+      V = $conversions["USVString"](V, {
         context: `Failed to set the 'username' property on 'URL': The provided value`,
         globals: globalObject,
       });
@@ -212,7 +212,7 @@ exports.install = (globalObject, globalNames) => {
     set password(V) {
       const $impl = $requireImpl(this ?? globalObject, globalObject, "set password");
 
-      V = conversions["USVString"](V, {
+      V = $conversions["USVString"](V, {
         context: `Failed to set the 'password' property on 'URL': The provided value`,
         globals: globalObject,
       });
@@ -228,7 +228,7 @@ exports.install = (globalObject, globalNames) => {
     set host(V) {
       const $impl = $requireImpl(this ?? globalObject, globalObject, "set host");
 
-      V = conversions["USVString"](V, {
+      V = $conversions["USVString"](V, {
         context: `Failed to set the 'host' property on 'URL': The provided value`,
         globals: globalObject,
       });
@@ -244,7 +244,7 @@ exports.install = (globalObject, globalNames) => {
     set hostname(V) {
       const $impl = $requireImpl(this ?? globalObject, globalObject, "set hostname");
 
-      V = conversions["USVString"](V, {
+      V = $conversions["USVString"](V, {
         context: `Failed to set the 'hostname' property on 'URL': The provided value`,
         globals: globalObject,
       });
@@ -260,7 +260,7 @@ exports.install = (globalObject, globalNames) => {
     set port(V) {
       const $impl = $requireImpl(this ?? globalObject, globalObject, "set port");
 
-      V = conversions["USVString"](V, {
+      V = $conversions["USVString"](V, {
         context: `Failed to set the 'port' property on 'URL': The provided value`,
         globals: globalObject,
       });
@@ -276,7 +276,7 @@ exports.install = (globalObject, globalNames) => {
     set pathname(V) {
       const $impl = $requireImpl(this ?? globalObject, globalObject, "set pathname");
 
-      V = conversions["USVString"](V, {
+      V = $conversions["USVString"](V, {
         context: `Failed to set the 'pathname' property on 'URL': The provided value`,
         globals: globalObject,
       });
@@ -292,7 +292,7 @@ exports.install = (globalObject, globalNames) => {
     set search(V) {
       const $impl = $requireImpl(this ?? globalObject, globalObject, "set search");
 
-      V = conversions["USVString"](V, {
+      V = $conversions["USVString"](V, {
         context: `Failed to set the 'search' property on 'URL': The provided value`,
         globals: globalObject,
       });
@@ -302,8 +302,8 @@ exports.install = (globalObject, globalNames) => {
 
     get searchParams() {
       const $impl = $requireImpl(this ?? globalObject, globalObject, "get searchParams");
-      return utils.getSameObject(this, "searchParams", () => {
-        return utils.tryWrapperForImpl($impl["searchParams"]);
+      return $webidl2js.getSameObject(this, "searchParams", () => {
+        return $webidl2js.tryWrapperForImpl($impl["searchParams"]);
       });
     }
 
@@ -315,7 +315,7 @@ exports.install = (globalObject, globalNames) => {
     set hash(V) {
       const $impl = $requireImpl(this ?? globalObject, globalObject, "set hash");
 
-      V = conversions["USVString"](V, {
+      V = $conversions["USVString"](V, {
         context: `Failed to set the 'hash' property on 'URL': The provided value`,
         globals: globalObject,
       });
@@ -323,7 +323,7 @@ exports.install = (globalObject, globalNames) => {
       $impl["hash"] = V;
     }
   }
-  utils.makeEnumerable(URL.prototype, $enumerablePrototypeMembers);
+  $webidl2js.makeEnumerable(URL.prototype, $enumerablePrototypeMembers);
   Object.defineProperties(URL.prototype, {
     [Symbol.toStringTag]: { value: "URL", configurable: true },
   });

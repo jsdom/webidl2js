@@ -1,7 +1,7 @@
 "use strict";
 
-const conversions = require("webidl-conversions");
-const utils = require("./utils.js");
+const $conversions = require("webidl-conversions");
+const $webidl2js = require("./webidl2js-internals.js");
 
 exports.convert = (globalObject, value, { context = "The provided value" } = {}) => {
   if (typeof value !== "function") {
@@ -9,11 +9,11 @@ exports.convert = (globalObject, value, { context = "The provided value" } = {})
   }
 
   function invokeTheCallbackFunction(...args) {
-    const thisArg = utils.tryWrapperForImpl(this);
+    const thisArg = $webidl2js.tryWrapperForImpl(this);
     let callResult;
 
     for (let i = 0; i < Math.min(args.length, 2); i++) {
-      args[i] = utils.tryWrapperForImpl(args[i]);
+      args[i] = $webidl2js.tryWrapperForImpl(args[i]);
     }
 
     if (args.length < 1) {
@@ -29,7 +29,7 @@ exports.convert = (globalObject, value, { context = "The provided value" } = {})
 
   invokeTheCallbackFunction.construct = (...args) => {
     for (let i = 0; i < Math.min(args.length, 2); i++) {
-      args[i] = utils.tryWrapperForImpl(args[i]);
+      args[i] = $webidl2js.tryWrapperForImpl(args[i]);
     }
 
     if (args.length < 1) {
@@ -43,7 +43,7 @@ exports.convert = (globalObject, value, { context = "The provided value" } = {})
     let callResult = Reflect.construct(value, args);
   };
 
-  invokeTheCallbackFunction[utils.wrapperSymbol] = value;
+  invokeTheCallbackFunction[$webidl2js.wrapperSymbol] = value;
   invokeTheCallbackFunction.objectReference = value;
 
   return invokeTheCallbackFunction;

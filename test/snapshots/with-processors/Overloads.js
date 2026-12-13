@@ -1,7 +1,7 @@
 "use strict";
 
-const conversions = require("webidl-conversions");
-const utils = require("./utils.js");
+const $conversions = require("webidl-conversions");
+const $webidl2js = require("./webidl2js-internals.js");
 
 const URL = require("./URL.js");
 const $enumerablePrototypeMembers = [
@@ -10,15 +10,15 @@ const $enumerablePrototypeMembers = [
   "incompatible2",
   "incompatible3",
 ];
-const ctorRegistrySymbol = utils.ctorRegistrySymbol;
+const ctorRegistrySymbol = $webidl2js.ctorRegistrySymbol;
 
 const interfaceName = "Overloads";
 
-const $interfaceDescriptor = utils.createInterfaceDescriptor();
+const $interfaceDescriptor = $webidl2js.createInterfaceDescriptor();
 exports.interfaceDescriptor = $interfaceDescriptor;
 
 function $requireImpl(wrapper, globalObject, context) {
-  return utils.requireImplForWrapper(
+  return $webidl2js.requireImplForWrapper(
     wrapper,
     $interfaceDescriptor,
     globalObject,
@@ -28,13 +28,13 @@ function $requireImpl(wrapper, globalObject, context) {
 }
 
 exports.is = (value) => {
-  return utils.implForWrapperWithInterface(value, $interfaceDescriptor) !== null;
+  return $webidl2js.implForWrapperWithInterface(value, $interfaceDescriptor) !== null;
 };
 exports.isImpl = (value) => {
-  return utils.isObject(value) && value instanceof Impl.implementation;
+  return $webidl2js.isObject(value) && value instanceof Impl.implementation;
 };
 exports.convert = (globalObject, value, { context = "The provided value" } = {}) => {
-  const impl = utils.implForWrapperWithInterface(value, $interfaceDescriptor);
+  const impl = $webidl2js.implForWrapperWithInterface(value, $interfaceDescriptor);
   if (impl !== null) {
     return impl;
   }
@@ -47,7 +47,7 @@ function makeWrapper(globalObject, newTarget) {
     proto = newTarget.prototype;
   }
 
-  if (!utils.isObject(proto)) {
+  if (!$webidl2js.isObject(proto)) {
     proto = globalObject[ctorRegistrySymbol]["Overloads"].prototype;
   }
 
@@ -61,7 +61,7 @@ exports.create = (globalObject, constructorArgs, privateData) => {
 
 exports.createImpl = (globalObject, constructorArgs, privateData) => {
   const wrapper = exports.create(globalObject, constructorArgs, privateData);
-  return utils.implForWrapper(wrapper);
+  return $webidl2js.implForWrapper(wrapper);
 };
 
 exports._internalSetup = (wrapper, globalObject) => {};
@@ -72,8 +72,8 @@ exports.setup = (wrapper, globalObject, constructorArgs = [], privateData = {}) 
   exports._internalSetup(wrapper, globalObject);
   const impl = new Impl.implementation(globalObject, constructorArgs, privateData);
 
-  utils.registerWrapper(wrapper, impl, $interfaceDescriptor);
-  impl[utils.wrapperSymbol] = wrapper;
+  $webidl2js.registerWrapper(wrapper, impl, $interfaceDescriptor);
+  impl[$webidl2js.wrapperSymbol] = wrapper;
   if (Impl.init) {
     Impl.init(impl);
   }
@@ -86,8 +86,8 @@ exports.new = (globalObject, newTarget) => {
   exports._internalSetup(wrapper, globalObject);
   const impl = Object.create(Impl.implementation.prototype);
 
-  utils.registerWrapper(wrapper, impl, $interfaceDescriptor);
-  impl[utils.wrapperSymbol] = wrapper;
+  $webidl2js.registerWrapper(wrapper, impl, $interfaceDescriptor);
+  impl[$webidl2js.wrapperSymbol] = wrapper;
   if (Impl.init) {
     Impl.init(impl);
   }
@@ -101,7 +101,7 @@ exports.install = (globalObject, globalNames) => {
     return;
   }
 
-  const ctorRegistry = utils.initCtorRegistry(globalObject);
+  const ctorRegistry = $webidl2js.initCtorRegistry(globalObject);
   class Overloads {
     constructor() {
       const args = [];
@@ -121,7 +121,7 @@ exports.install = (globalObject, globalNames) => {
           } else {
             {
               let curArg = arguments[0];
-              curArg = conversions["DOMString"](curArg, {
+              curArg = $conversions["DOMString"](curArg, {
                 context: `Failed to construct 'Overloads': parameter 1`,
                 globals: globalObject,
               });
@@ -145,7 +145,7 @@ exports.install = (globalObject, globalNames) => {
         case 1:
           {
             let curArg = arguments[0];
-            curArg = conversions["DOMString"](curArg, {
+            curArg = $conversions["DOMString"](curArg, {
               context: `Failed to execute 'compatible' on 'Overloads': parameter 1`,
               globals: globalObject,
             });
@@ -155,7 +155,7 @@ exports.install = (globalObject, globalNames) => {
         case 2:
           {
             let curArg = arguments[0];
-            curArg = conversions["DOMString"](curArg, {
+            curArg = $conversions["DOMString"](curArg, {
               context: `Failed to execute 'compatible' on 'Overloads': parameter 1`,
               globals: globalObject,
             });
@@ -163,7 +163,7 @@ exports.install = (globalObject, globalNames) => {
           }
           {
             let curArg = arguments[1];
-            curArg = conversions["DOMString"](curArg, {
+            curArg = $conversions["DOMString"](curArg, {
               context: `Failed to execute 'compatible' on 'Overloads': parameter 2`,
               globals: globalObject,
             });
@@ -173,7 +173,7 @@ exports.install = (globalObject, globalNames) => {
         default:
           {
             let curArg = arguments[0];
-            curArg = conversions["DOMString"](curArg, {
+            curArg = $conversions["DOMString"](curArg, {
               context: `Failed to execute 'compatible' on 'Overloads': parameter 1`,
               globals: globalObject,
             });
@@ -181,7 +181,7 @@ exports.install = (globalObject, globalNames) => {
           }
           {
             let curArg = arguments[1];
-            curArg = conversions["DOMString"](curArg, {
+            curArg = $conversions["DOMString"](curArg, {
               context: `Failed to execute 'compatible' on 'Overloads': parameter 2`,
               globals: globalObject,
             });
@@ -190,7 +190,7 @@ exports.install = (globalObject, globalNames) => {
           {
             let curArg = arguments[2];
             if (curArg !== undefined) {
-              curArg = conversions["long"](curArg, {
+              curArg = $conversions["long"](curArg, {
                 context: `Failed to execute 'compatible' on 'Overloads': parameter 3`,
                 globals: globalObject,
               });
@@ -200,7 +200,7 @@ exports.install = (globalObject, globalNames) => {
             args.push(curArg);
           }
       }
-      return utils.tryWrapperForImpl($impl.compatible(...args));
+      return $webidl2js.tryWrapperForImpl($impl.compatible(...args));
     }
 
     incompatible1(arg1) {
@@ -216,7 +216,7 @@ exports.install = (globalObject, globalNames) => {
         if (typeof curArg === "number") {
           {
             let curArg = arguments[0];
-            curArg = conversions["long"](curArg, {
+            curArg = $conversions["long"](curArg, {
               context: `Failed to execute 'incompatible1' on 'Overloads': parameter 1`,
               globals: globalObject,
             });
@@ -225,7 +225,7 @@ exports.install = (globalObject, globalNames) => {
         } else {
           {
             let curArg = arguments[0];
-            curArg = conversions["DOMString"](curArg, {
+            curArg = $conversions["DOMString"](curArg, {
               context: `Failed to execute 'incompatible1' on 'Overloads': parameter 1`,
               globals: globalObject,
             });
@@ -248,7 +248,7 @@ exports.install = (globalObject, globalNames) => {
         case 1:
           {
             let curArg = arguments[0];
-            curArg = conversions["DOMString"](curArg, {
+            curArg = $conversions["DOMString"](curArg, {
               context: `Failed to execute 'incompatible2' on 'Overloads': parameter 1`,
               globals: globalObject,
             });
@@ -258,7 +258,7 @@ exports.install = (globalObject, globalNames) => {
         default:
           {
             let curArg = arguments[0];
-            curArg = conversions["DOMString"](curArg, {
+            curArg = $conversions["DOMString"](curArg, {
               context: `Failed to execute 'incompatible2' on 'Overloads': parameter 1`,
               globals: globalObject,
             });
@@ -266,7 +266,7 @@ exports.install = (globalObject, globalNames) => {
           }
           {
             let curArg = arguments[1];
-            curArg = conversions["DOMString"](curArg, {
+            curArg = $conversions["DOMString"](curArg, {
               context: `Failed to execute 'incompatible2' on 'Overloads': parameter 2`,
               globals: globalObject,
             });
@@ -288,7 +288,7 @@ exports.install = (globalObject, globalNames) => {
         case 1:
           {
             let curArg = arguments[0];
-            curArg = conversions["DOMString"](curArg, {
+            curArg = $conversions["DOMString"](curArg, {
               context: `Failed to execute 'incompatible3' on 'Overloads': parameter 1`,
               globals: globalObject,
             });
@@ -298,7 +298,7 @@ exports.install = (globalObject, globalNames) => {
         case 2:
           {
             let curArg = arguments[0];
-            curArg = conversions["DOMString"](curArg, {
+            curArg = $conversions["DOMString"](curArg, {
               context: `Failed to execute 'incompatible3' on 'Overloads': parameter 1`,
               globals: globalObject,
             });
@@ -326,16 +326,16 @@ exports.install = (globalObject, globalNames) => {
                 }
                 args.push(curArg);
               }
-            } else if (utils.isArrayBuffer(curArg)) {
+            } else if ($webidl2js.isArrayBuffer(curArg)) {
               {
                 let curArg = arguments[1];
-                if (utils.isArrayBuffer(curArg)) {
-                  curArg = conversions["ArrayBuffer"](curArg, {
+                if ($webidl2js.isArrayBuffer(curArg)) {
+                  curArg = $conversions["ArrayBuffer"](curArg, {
                     context: `Failed to execute 'incompatible3' on 'Overloads': parameter 2`,
                     globals: globalObject,
                   });
                 } else if (ArrayBuffer.isView(curArg)) {
-                  curArg = conversions["ArrayBufferView"](curArg, {
+                  curArg = $conversions["ArrayBufferView"](curArg, {
                     context: `Failed to execute 'incompatible3' on 'Overloads': parameter 2`,
                     globals: globalObject,
                   });
@@ -349,13 +349,13 @@ exports.install = (globalObject, globalNames) => {
             } else if (ArrayBuffer.isView(curArg)) {
               {
                 let curArg = arguments[1];
-                if (utils.isArrayBuffer(curArg)) {
-                  curArg = conversions["ArrayBuffer"](curArg, {
+                if ($webidl2js.isArrayBuffer(curArg)) {
+                  curArg = $conversions["ArrayBuffer"](curArg, {
                     context: `Failed to execute 'incompatible3' on 'Overloads': parameter 2`,
                     globals: globalObject,
                   });
                 } else if (ArrayBuffer.isView(curArg)) {
-                  curArg = conversions["ArrayBufferView"](curArg, {
+                  curArg = $conversions["ArrayBufferView"](curArg, {
                     context: `Failed to execute 'incompatible3' on 'Overloads': parameter 2`,
                     globals: globalObject,
                   });
@@ -369,7 +369,7 @@ exports.install = (globalObject, globalNames) => {
             } else {
               {
                 let curArg = arguments[1];
-                curArg = conversions["DOMString"](curArg, {
+                curArg = $conversions["DOMString"](curArg, {
                   context: `Failed to execute 'incompatible3' on 'Overloads': parameter 2`,
                   globals: globalObject,
                 });
@@ -386,7 +386,7 @@ exports.install = (globalObject, globalNames) => {
         default:
           {
             let curArg = arguments[0];
-            curArg = conversions["DOMString"](curArg, {
+            curArg = $conversions["DOMString"](curArg, {
               context: `Failed to execute 'incompatible3' on 'Overloads': parameter 1`,
               globals: globalObject,
             });
@@ -394,7 +394,7 @@ exports.install = (globalObject, globalNames) => {
           }
           {
             let curArg = arguments[1];
-            curArg = conversions["long"](curArg, {
+            curArg = $conversions["long"](curArg, {
               context: `Failed to execute 'incompatible3' on 'Overloads': parameter 2`,
               globals: globalObject,
             });
@@ -402,13 +402,13 @@ exports.install = (globalObject, globalNames) => {
           }
           {
             let curArg = arguments[2];
-            if (utils.isArrayBuffer(curArg)) {
-              curArg = conversions["ArrayBuffer"](curArg, {
+            if ($webidl2js.isArrayBuffer(curArg)) {
+              curArg = $conversions["ArrayBuffer"](curArg, {
                 context: `Failed to execute 'incompatible3' on 'Overloads': parameter 3`,
                 globals: globalObject,
               });
             } else if (ArrayBuffer.isView(curArg)) {
-              curArg = conversions["ArrayBufferView"](curArg, {
+              curArg = $conversions["ArrayBufferView"](curArg, {
                 context: `Failed to execute 'incompatible3' on 'Overloads': parameter 3`,
                 globals: globalObject,
               });
@@ -421,13 +421,13 @@ exports.install = (globalObject, globalNames) => {
           }
           {
             let curArg = arguments[3];
-            if (utils.isArrayBuffer(curArg)) {
-              curArg = conversions["ArrayBuffer"](curArg, {
+            if ($webidl2js.isArrayBuffer(curArg)) {
+              curArg = $conversions["ArrayBuffer"](curArg, {
                 context: `Failed to execute 'incompatible3' on 'Overloads': parameter 4`,
                 globals: globalObject,
               });
             } else if (ArrayBuffer.isView(curArg)) {
-              curArg = conversions["ArrayBufferView"](curArg, {
+              curArg = $conversions["ArrayBufferView"](curArg, {
                 context: `Failed to execute 'incompatible3' on 'Overloads': parameter 4`,
                 globals: globalObject,
               });
@@ -442,7 +442,7 @@ exports.install = (globalObject, globalNames) => {
       return $impl.incompatible3(...args);
     }
   }
-  utils.makeEnumerable(Overloads.prototype, $enumerablePrototypeMembers);
+  $webidl2js.makeEnumerable(Overloads.prototype, $enumerablePrototypeMembers);
   Object.defineProperties(Overloads.prototype, {
     [Symbol.toStringTag]: { value: "Overloads", configurable: true },
   });

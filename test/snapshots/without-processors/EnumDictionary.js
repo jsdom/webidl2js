@@ -1,7 +1,7 @@
 "use strict";
 
-const conversions = require("webidl-conversions");
-const utils = require("./utils.js");
+const $conversions = require("webidl-conversions");
+const $webidl2js = require("./webidl2js-internals.js");
 
 const RequestDestination = require("./RequestDestination.js");
 const EscapedEnum = require("./EscapedEnum.js");
@@ -23,7 +23,7 @@ exports._convertInherit = (globalObject, obj, ret, { context = "The provided val
     const key = "destinations";
     let value = obj === undefined || obj === null ? undefined : obj[key];
     if (value !== undefined) {
-      if (!utils.isObject(value)) {
+      if (!$webidl2js.isObject(value)) {
         throw new globalObject.TypeError(
           `${context}'s 'destinations' member is not an iterable object.`,
         );
@@ -48,7 +48,7 @@ exports._convertInherit = (globalObject, obj, ret, { context = "The provided val
     const key = "destinationsByName";
     let value = obj === undefined || obj === null ? undefined : obj[key];
     if (value !== undefined) {
-      if (!utils.isObject(value)) {
+      if (!$webidl2js.isObject(value)) {
         throw new globalObject.TypeError(
           `${context}'s 'destinationsByName' member is not an object.`,
         );
@@ -59,7 +59,7 @@ exports._convertInherit = (globalObject, obj, ret, { context = "The provided val
           if (desc && desc.enumerable) {
             let typedKey = key;
 
-            typedKey = conversions["DOMString"](typedKey, {
+            typedKey = $conversions["DOMString"](typedKey, {
               context: `${context}'s 'destinationsByName' member's key`,
               globals: globalObject,
             });
@@ -112,7 +112,7 @@ exports._convertInherit = (globalObject, obj, ret, { context = "The provided val
     let value = obj === undefined || obj === null ? undefined : obj[key];
     if (value !== undefined) {
       if (typeof value === "number") {
-        value = conversions["long"](value, {
+        value = $conversions["long"](value, {
           context: `${context}'s 'unionDestination' member`,
           globals: globalObject,
         });

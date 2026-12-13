@@ -1,19 +1,19 @@
 "use strict";
 
-const conversions = require("webidl-conversions");
-const utils = require("./utils.js");
+const $conversions = require("webidl-conversions");
+const $webidl2js = require("./webidl2js-internals.js");
 
 const $enumerablePrototypeMembers = ["operation", "attribute"];
 const $enumerableStaticMembers = ["static"];
-const ctorRegistrySymbol = utils.ctorRegistrySymbol;
+const ctorRegistrySymbol = $webidl2js.ctorRegistrySymbol;
 
 const interfaceName = "UnderscoredProperties";
 
-const $interfaceDescriptor = utils.createInterfaceDescriptor();
+const $interfaceDescriptor = $webidl2js.createInterfaceDescriptor();
 exports.interfaceDescriptor = $interfaceDescriptor;
 
 function $requireImpl(wrapper, globalObject, context) {
-  return utils.requireImplForWrapper(
+  return $webidl2js.requireImplForWrapper(
     wrapper,
     $interfaceDescriptor,
     globalObject,
@@ -23,13 +23,13 @@ function $requireImpl(wrapper, globalObject, context) {
 }
 
 exports.is = (value) => {
-  return utils.implForWrapperWithInterface(value, $interfaceDescriptor) !== null;
+  return $webidl2js.implForWrapperWithInterface(value, $interfaceDescriptor) !== null;
 };
 exports.isImpl = (value) => {
-  return utils.isObject(value) && value instanceof Impl.implementation;
+  return $webidl2js.isObject(value) && value instanceof Impl.implementation;
 };
 exports.convert = (globalObject, value, { context = "The provided value" } = {}) => {
-  const impl = utils.implForWrapperWithInterface(value, $interfaceDescriptor);
+  const impl = $webidl2js.implForWrapperWithInterface(value, $interfaceDescriptor);
   if (impl !== null) {
     return impl;
   }
@@ -42,7 +42,7 @@ function makeWrapper(globalObject, newTarget) {
     proto = newTarget.prototype;
   }
 
-  if (!utils.isObject(proto)) {
+  if (!$webidl2js.isObject(proto)) {
     proto = globalObject[ctorRegistrySymbol]["UnderscoredProperties"].prototype;
   }
 
@@ -56,7 +56,7 @@ exports.create = (globalObject, constructorArgs, privateData) => {
 
 exports.createImpl = (globalObject, constructorArgs, privateData) => {
   const wrapper = exports.create(globalObject, constructorArgs, privateData);
-  return utils.implForWrapper(wrapper);
+  return $webidl2js.implForWrapper(wrapper);
 };
 
 exports._internalSetup = (wrapper, globalObject) => {};
@@ -67,8 +67,8 @@ exports.setup = (wrapper, globalObject, constructorArgs = [], privateData = {}) 
   exports._internalSetup(wrapper, globalObject);
   const impl = new Impl.implementation(globalObject, constructorArgs, privateData);
 
-  utils.registerWrapper(wrapper, impl, $interfaceDescriptor);
-  impl[utils.wrapperSymbol] = wrapper;
+  $webidl2js.registerWrapper(wrapper, impl, $interfaceDescriptor);
+  impl[$webidl2js.wrapperSymbol] = wrapper;
   if (Impl.init) {
     Impl.init(impl);
   }
@@ -81,8 +81,8 @@ exports.new = (globalObject, newTarget) => {
   exports._internalSetup(wrapper, globalObject);
   const impl = Object.create(Impl.implementation.prototype);
 
-  utils.registerWrapper(wrapper, impl, $interfaceDescriptor);
-  impl[utils.wrapperSymbol] = wrapper;
+  $webidl2js.registerWrapper(wrapper, impl, $interfaceDescriptor);
+  impl[$webidl2js.wrapperSymbol] = wrapper;
   if (Impl.init) {
     Impl.init(impl);
   }
@@ -96,7 +96,7 @@ exports.install = (globalObject, globalNames) => {
     return;
   }
 
-  const ctorRegistry = utils.initCtorRegistry(globalObject);
+  const ctorRegistry = $webidl2js.initCtorRegistry(globalObject);
   class UnderscoredProperties {
     constructor() {
       throw new globalObject.TypeError("Illegal constructor");
@@ -112,7 +112,7 @@ exports.install = (globalObject, globalNames) => {
       const args = [];
       {
         let curArg = arguments[0];
-        if (!utils.isObject(curArg)) {
+        if (!$webidl2js.isObject(curArg)) {
           throw new globalObject.TypeError(
             `Failed to execute 'operation' on 'UnderscoredProperties': parameter 1 is not an iterable object.`,
           );
@@ -120,7 +120,7 @@ exports.install = (globalObject, globalNames) => {
           const V = [];
           const tmp = curArg;
           for (let nextItem of tmp) {
-            nextItem = conversions["DOMString"](nextItem, {
+            nextItem = $conversions["DOMString"](nextItem, {
               context: `Failed to execute 'operation' on 'UnderscoredProperties': parameter 1's element`,
               globals: globalObject,
             });
@@ -142,7 +142,7 @@ exports.install = (globalObject, globalNames) => {
     set attribute(V) {
       const $impl = $requireImpl(this ?? globalObject, globalObject, "set attribute");
 
-      V = conversions["byte"](V, {
+      V = $conversions["byte"](V, {
         context: `Failed to set the 'attribute' property on 'UnderscoredProperties': The provided value`,
         globals: globalObject,
       });
@@ -159,7 +159,7 @@ exports.install = (globalObject, globalNames) => {
       const args = [];
       {
         let curArg = arguments[0];
-        curArg = conversions["DOMString"](curArg, {
+        curArg = $conversions["DOMString"](curArg, {
           context: `Failed to execute 'static' on 'UnderscoredProperties': parameter 1`,
           globals: globalObject,
         });
@@ -168,12 +168,12 @@ exports.install = (globalObject, globalNames) => {
       return Impl.implementation.static(...args);
     }
   }
-  utils.makeEnumerable(UnderscoredProperties.prototype, $enumerablePrototypeMembers);
+  $webidl2js.makeEnumerable(UnderscoredProperties.prototype, $enumerablePrototypeMembers);
   Object.defineProperties(UnderscoredProperties.prototype, {
     [Symbol.toStringTag]: { value: "UnderscoredProperties", configurable: true },
     const: { value: 42, enumerable: true },
   });
-  utils.makeEnumerable(UnderscoredProperties, $enumerableStaticMembers);
+  $webidl2js.makeEnumerable(UnderscoredProperties, $enumerableStaticMembers);
   Object.defineProperties(UnderscoredProperties, { const: { value: 42, enumerable: true } });
   ctorRegistry[interfaceName] = UnderscoredProperties;
 

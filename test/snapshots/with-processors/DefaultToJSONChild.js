@@ -1,21 +1,21 @@
 "use strict";
 
-const conversions = require("webidl-conversions");
-const utils = require("./utils.js");
+const $conversions = require("webidl-conversions");
+const $webidl2js = require("./webidl2js-internals.js");
 
 const $enumerablePrototypeMembers = ["toJSON", "x", "child", "partialValue", "mixedIn"];
-const ctorRegistrySymbol = utils.ctorRegistrySymbol;
+const ctorRegistrySymbol = $webidl2js.ctorRegistrySymbol;
 const DefaultToJSONMiddle = require("./DefaultToJSONMiddle.js");
 
 const interfaceName = "DefaultToJSONChild";
 
-const $interfaceDescriptor = utils.createInterfaceDescriptor(
+const $interfaceDescriptor = $webidl2js.createInterfaceDescriptor(
   () => DefaultToJSONMiddle.interfaceDescriptor,
 );
 exports.interfaceDescriptor = $interfaceDescriptor;
 
 function $requireImpl(wrapper, globalObject, context) {
-  return utils.requireImplForWrapper(
+  return $webidl2js.requireImplForWrapper(
     wrapper,
     $interfaceDescriptor,
     globalObject,
@@ -25,13 +25,13 @@ function $requireImpl(wrapper, globalObject, context) {
 }
 
 exports.is = (value) => {
-  return utils.implForWrapperWithInterface(value, $interfaceDescriptor) !== null;
+  return $webidl2js.implForWrapperWithInterface(value, $interfaceDescriptor) !== null;
 };
 exports.isImpl = (value) => {
-  return utils.isObject(value) && value instanceof Impl.implementation;
+  return $webidl2js.isObject(value) && value instanceof Impl.implementation;
 };
 exports.convert = (globalObject, value, { context = "The provided value" } = {}) => {
-  const impl = utils.implForWrapperWithInterface(value, $interfaceDescriptor);
+  const impl = $webidl2js.implForWrapperWithInterface(value, $interfaceDescriptor);
   if (impl !== null) {
     return impl;
   }
@@ -44,7 +44,7 @@ function makeWrapper(globalObject, newTarget) {
     proto = newTarget.prototype;
   }
 
-  if (!utils.isObject(proto)) {
+  if (!$webidl2js.isObject(proto)) {
     proto = globalObject[ctorRegistrySymbol]["DefaultToJSONChild"].prototype;
   }
 
@@ -58,7 +58,7 @@ exports.create = (globalObject, constructorArgs, privateData) => {
 
 exports.createImpl = (globalObject, constructorArgs, privateData) => {
   const wrapper = exports.create(globalObject, constructorArgs, privateData);
-  return utils.implForWrapper(wrapper);
+  return $webidl2js.implForWrapper(wrapper);
 };
 
 exports._internalSetup = (wrapper, globalObject) => {
@@ -71,8 +71,8 @@ exports.setup = (wrapper, globalObject, constructorArgs = [], privateData = {}) 
   exports._internalSetup(wrapper, globalObject);
   const impl = new Impl.implementation(globalObject, constructorArgs, privateData);
 
-  utils.registerWrapper(wrapper, impl, $interfaceDescriptor);
-  impl[utils.wrapperSymbol] = wrapper;
+  $webidl2js.registerWrapper(wrapper, impl, $interfaceDescriptor);
+  impl[$webidl2js.wrapperSymbol] = wrapper;
   if (Impl.init) {
     Impl.init(impl);
   }
@@ -85,8 +85,8 @@ exports.new = (globalObject, newTarget) => {
   exports._internalSetup(wrapper, globalObject);
   const impl = Object.create(Impl.implementation.prototype);
 
-  utils.registerWrapper(wrapper, impl, $interfaceDescriptor);
-  impl[utils.wrapperSymbol] = wrapper;
+  $webidl2js.registerWrapper(wrapper, impl, $interfaceDescriptor);
+  impl[$webidl2js.wrapperSymbol] = wrapper;
   if (Impl.init) {
     Impl.init(impl);
   }
@@ -100,7 +100,7 @@ exports.install = (globalObject, globalNames) => {
     return;
   }
 
-  const ctorRegistry = utils.initCtorRegistry(globalObject);
+  const ctorRegistry = $webidl2js.initCtorRegistry(globalObject);
   class DefaultToJSONChild extends globalObject.DefaultToJSONMiddle {
     constructor() {
       return exports.setup(Object.create(new.target.prototype), globalObject, undefined);
@@ -108,19 +108,19 @@ exports.install = (globalObject, globalNames) => {
 
     toJSON() {
       const $impl = $requireImpl(this ?? globalObject, globalObject, "toJSON");
-      return utils.newObjectInRealm(globalObject, {
-        x: utils.tryWrapperForImpl($impl["x"]),
+      return $webidl2js.newObjectInRealm(globalObject, {
+        x: $webidl2js.tryWrapperForImpl($impl["x"]),
         enabled: $impl["enabled"],
         label: (() => {
           const value = $impl.getAttributeNS(null, "label");
           return value === null ? "" : value;
         })(),
         payload: $impl["payload"],
-        nested: utils.tryWrapperForImpl($impl["nested"]),
-        choice: utils.tryWrapperForImpl($impl["choice"]),
-        names: utils.tryWrapperForImpl($impl["names"]),
+        nested: $webidl2js.tryWrapperForImpl($impl["nested"]),
+        choice: $webidl2js.tryWrapperForImpl($impl["choice"]),
+        names: $webidl2js.tryWrapperForImpl($impl["names"]),
         ...(globalNames.includes("Worker") ? { workerOnly: $impl["workerOnly"] } : {}),
-        x: utils.tryWrapperForImpl($impl["x"]),
+        x: $webidl2js.tryWrapperForImpl($impl["x"]),
         child: $impl["child"],
         partialValue: $impl["partialValue"],
         mixedIn: $impl["mixedIn"],
@@ -129,13 +129,13 @@ exports.install = (globalObject, globalNames) => {
 
     get x() {
       const $impl = $requireImpl(this ?? globalObject, globalObject, "get x");
-      return utils.tryWrapperForImpl($impl["x"]);
+      return $webidl2js.tryWrapperForImpl($impl["x"]);
     }
 
     set x(V) {
       const $impl = $requireImpl(this ?? globalObject, globalObject, "set x");
 
-      V = conversions["unrestricted double"](V, {
+      V = $conversions["unrestricted double"](V, {
         context: `Failed to set the 'x' property on 'DefaultToJSONChild': The provided value`,
         globals: globalObject,
       });
@@ -158,7 +158,7 @@ exports.install = (globalObject, globalNames) => {
       return $impl["mixedIn"];
     }
   }
-  utils.makeEnumerable(DefaultToJSONChild.prototype, $enumerablePrototypeMembers);
+  $webidl2js.makeEnumerable(DefaultToJSONChild.prototype, $enumerablePrototypeMembers);
   Object.defineProperties(DefaultToJSONChild.prototype, {
     [Symbol.toStringTag]: { value: "DefaultToJSONChild", configurable: true },
   });
