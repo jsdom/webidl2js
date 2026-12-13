@@ -465,9 +465,9 @@ Import `webidl2js-api.js` from the same directory as the wrappers you are workin
 const webidl2js = require("./wrappers/webidl2js-api.js");
 ```
 
-The public API includes the functions and symbols for [indexed and named properties](#indexed-and-named-properties), [async iterables](#async-iterables), and [observable array attributes](#observable-array-attributes), as well as the four conversion functions below.
+The public API includes the functions and symbols for [indexed and named properties](#indexed-and-named-properties), [async iterables](#async-iterables), and [observable array attributes](#observable-array-attributes), as well as the functions below.
 
-Most code works entirely with wrappers or entirely with implementations. You might need these conversion functions when you only have a wrapper and need access to its implementation, or when handling custom containers as described in [Methods implementing IDL operations](#methods-implementing-idl-operations).
+Most code works entirely with wrappers or entirely with implementations. You might need the functions for converting between them when you only have a wrapper and need access to its implementation, or when handling custom containers as described in [Methods implementing IDL operations](#methods-implementing-idl-operations).
 
 ### `wrapperForImpl(impl)`
 
@@ -488,6 +488,22 @@ This can be useful when you are given a wrapper, but need to modify its inaccess
 ### `tryImplForWrapper(value)`
 
 Returns the corresponding impl class instance for a given wrapper class instance, or returns the argument back if it has no associated implementation.
+
+### `safePromiseResolve(resolve, value)`
+
+Resolves a promise with `value`, given the promise's `resolve` function, using the [SafePromiseResolve](https://tc39.es/proposal-thenable-curtailment/#sec-safe-promise-resolve) operation. If looking up `value`'s `then` property could run author code, that lookup, and anything it runs, is deferred to a microtask. Otherwise, this is the same as calling `resolve(value)`.
+
+Use this when implementation class code [resolves](https://webidl.spec.whatwg.org/#resolve) a promise with an object that author code can see, such as a dictionary, so that a getter on `Object.prototype.then` cannot run in the middle of your algorithm:
+
+```js
+const promise = new Promise((resolve) => {
+  webidl2js.safePromiseResolve(resolve, { value: chunk, done: false });
+});
+```
+
+The generated wrapper classes already use this when converting a JavaScript value to a `Promise<T>`.
+
+Proxies cannot be detected, so looking up `then` on a proxy still runs its traps synchronously, as `resolve(value)` would.
 
 ## Web IDL features
 
