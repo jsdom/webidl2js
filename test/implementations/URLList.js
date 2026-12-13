@@ -1,6 +1,6 @@
 "use strict";
 
-const utils = require("../output/utils.js");
+const webidl2js = require("../output/webidl2js-api.js");
 
 exports.implementation = class URLListImpl {
   constructor(globalObject, constructorArgs, { values = [] }) {
@@ -11,7 +11,7 @@ exports.implementation = class URLListImpl {
     return this._values.length;
   }
 
-  [utils.supportsPropertyIndex](index) {
+  [webidl2js.supportsPropertyIndex](index) {
     return index < this.length;
   }
 
@@ -21,5 +21,5 @@ exports.implementation = class URLListImpl {
 };
 
 exports.init = (impl) => {
-  impl.wrapperSeenDuringInit = utils.wrapperForImpl(impl);
+  impl.wrapperSeenDuringInit = webidl2js.wrapperForImpl(impl);
 };

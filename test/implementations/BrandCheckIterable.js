@@ -1,6 +1,6 @@
 "use strict";
 
-const utils = require("../output/utils.js");
+const webidl2js = require("../output/webidl2js-api.js");
 
 exports.implementation = class BrandCheckIterableImpl {
   constructor(globalObject, args, { values }) {
@@ -13,21 +13,21 @@ exports.implementation = class BrandCheckIterableImpl {
     return this.values[Symbol.iterator]();
   }
 
-  [utils.asyncIteratorInit](iterator, [offset]) {
+  [webidl2js.asyncIteratorInit](iterator, [offset]) {
     this.offset = offset;
     this.positions.set(iterator, offset);
   }
 
-  [utils.asyncIteratorNext](iterator) {
+  [webidl2js.asyncIteratorNext](iterator) {
     this.calls.push("next");
     const index = this.positions.get(iterator);
     this.positions.set(iterator, index + 1);
     return Promise.resolve(
-      index < this.values.length ? this.values[index] : utils.asyncIteratorEOI,
+      index < this.values.length ? this.values[index] : webidl2js.asyncIteratorEOI,
     );
   }
 
-  [utils.asyncIteratorReturn](iterator, value) {
+  [webidl2js.asyncIteratorReturn](iterator, value) {
     this.calls.push("return");
     this.returnValue = value;
     this.positions.delete(iterator);

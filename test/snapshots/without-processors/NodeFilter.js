@@ -1,15 +1,15 @@
 "use strict";
 
-const conversions = require("webidl-conversions");
-const utils = require("./utils.js");
+const $conversions = require("webidl-conversions");
+const $webidl2js = require("./webidl2js-internals.js");
 
 exports.convert = (globalObject, value, { context = "The provided value" } = {}) => {
-  if (!utils.isObject(value)) {
+  if (!$webidl2js.isObject(value)) {
     throw new globalObject.TypeError(`${context} is not an object.`);
   }
 
   function callTheUserObjectsOperation(node) {
-    let thisArg = utils.tryWrapperForImpl(this);
+    let thisArg = $webidl2js.tryWrapperForImpl(this);
     let O = value;
     let X = O;
 
@@ -21,16 +21,16 @@ exports.convert = (globalObject, value, { context = "The provided value" } = {})
       thisArg = O;
     }
 
-    node = utils.tryWrapperForImpl(node);
+    node = $webidl2js.tryWrapperForImpl(node);
 
     let callResult = Reflect.apply(X, thisArg, [node]);
 
-    callResult = conversions["unsigned short"](callResult, { context, globals: globalObject });
+    callResult = $conversions["unsigned short"](callResult, { context, globals: globalObject });
 
     return callResult;
   }
 
-  callTheUserObjectsOperation[utils.wrapperSymbol] = value;
+  callTheUserObjectsOperation[$webidl2js.wrapperSymbol] = value;
   callTheUserObjectsOperation.objectReference = value;
 
   return callTheUserObjectsOperation;
@@ -43,7 +43,7 @@ exports.install = (globalObject, globalNames) => {
     return;
   }
 
-  const ctorRegistry = utils.initCtorRegistry(globalObject);
+  const ctorRegistry = $webidl2js.initCtorRegistry(globalObject);
   const NodeFilter = () => {
     throw new globalObject.TypeError("Illegal invocation");
   };

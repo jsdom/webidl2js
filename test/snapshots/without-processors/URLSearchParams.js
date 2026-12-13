@@ -1,7 +1,7 @@
 "use strict";
 
-const conversions = require("webidl-conversions");
-const utils = require("./utils.js");
+const $conversions = require("webidl-conversions");
+const $webidl2js = require("./webidl2js-internals.js");
 
 const Function = require("./Function.js");
 const $enumerablePrototypeMembers = [
@@ -18,16 +18,16 @@ const $enumerablePrototypeMembers = [
   "entries",
   "forEach",
 ];
-const newObjectInRealm = utils.newObjectInRealm;
-const ctorRegistrySymbol = utils.ctorRegistrySymbol;
+const newObjectInRealm = $webidl2js.newObjectInRealm;
+const ctorRegistrySymbol = $webidl2js.ctorRegistrySymbol;
 
 const interfaceName = "URLSearchParams";
 
-const $interfaceDescriptor = utils.createInterfaceDescriptor();
+const $interfaceDescriptor = $webidl2js.createInterfaceDescriptor();
 exports.interfaceDescriptor = $interfaceDescriptor;
 
 function $requireImpl(wrapper, globalObject, context) {
-  return utils.requireImplForWrapper(
+  return $webidl2js.requireImplForWrapper(
     wrapper,
     $interfaceDescriptor,
     globalObject,
@@ -37,13 +37,13 @@ function $requireImpl(wrapper, globalObject, context) {
 }
 
 exports.is = (value) => {
-  return utils.implForWrapperWithInterface(value, $interfaceDescriptor) !== null;
+  return $webidl2js.implForWrapperWithInterface(value, $interfaceDescriptor) !== null;
 };
 exports.isImpl = (value) => {
-  return utils.isObject(value) && value instanceof Impl.implementation;
+  return $webidl2js.isObject(value) && value instanceof Impl.implementation;
 };
 exports.convert = (globalObject, value, { context = "The provided value" } = {}) => {
-  const impl = utils.implForWrapperWithInterface(value, $interfaceDescriptor);
+  const impl = $webidl2js.implForWrapperWithInterface(value, $interfaceDescriptor);
   if (impl !== null) {
     return impl;
   }
@@ -54,7 +54,7 @@ exports.createDefaultIterator = (globalObject, target, kind) => {
   const ctorRegistry = globalObject[ctorRegistrySymbol];
   const iteratorPrototype = ctorRegistry["URLSearchParams Iterator"];
   const iterator = Object.create(iteratorPrototype);
-  Object.defineProperty(iterator, utils.iterInternalSymbol, {
+  Object.defineProperty(iterator, $webidl2js.iterInternalSymbol, {
     value: { target, kind, index: 0 },
     configurable: true,
   });
@@ -67,7 +67,7 @@ function makeWrapper(globalObject, newTarget) {
     proto = newTarget.prototype;
   }
 
-  if (!utils.isObject(proto)) {
+  if (!$webidl2js.isObject(proto)) {
     proto = globalObject[ctorRegistrySymbol]["URLSearchParams"].prototype;
   }
 
@@ -81,7 +81,7 @@ exports.create = (globalObject, constructorArgs, privateData) => {
 
 exports.createImpl = (globalObject, constructorArgs, privateData) => {
   const wrapper = exports.create(globalObject, constructorArgs, privateData);
-  return utils.implForWrapper(wrapper);
+  return $webidl2js.implForWrapper(wrapper);
 };
 
 exports._internalSetup = (wrapper, globalObject) => {};
@@ -92,8 +92,8 @@ exports.setup = (wrapper, globalObject, constructorArgs = [], privateData = {}) 
   exports._internalSetup(wrapper, globalObject);
   const impl = new Impl.implementation(globalObject, constructorArgs, privateData);
 
-  utils.registerWrapper(wrapper, impl, $interfaceDescriptor);
-  impl[utils.wrapperSymbol] = wrapper;
+  $webidl2js.registerWrapper(wrapper, impl, $interfaceDescriptor);
+  impl[$webidl2js.wrapperSymbol] = wrapper;
   if (Impl.init) {
     Impl.init(impl);
   }
@@ -106,8 +106,8 @@ exports.new = (globalObject, newTarget) => {
   exports._internalSetup(wrapper, globalObject);
   const impl = Object.create(Impl.implementation.prototype);
 
-  utils.registerWrapper(wrapper, impl, $interfaceDescriptor);
-  impl[utils.wrapperSymbol] = wrapper;
+  $webidl2js.registerWrapper(wrapper, impl, $interfaceDescriptor);
+  impl[$webidl2js.wrapperSymbol] = wrapper;
   if (Impl.init) {
     Impl.init(impl);
   }
@@ -121,7 +121,7 @@ exports.install = (globalObject, globalNames) => {
     return;
   }
 
-  const ctorRegistry = utils.initCtorRegistry(globalObject);
+  const ctorRegistry = $webidl2js.initCtorRegistry(globalObject);
   class URLSearchParams {
     constructor() {
       const args = [];
@@ -131,12 +131,12 @@ exports.install = (globalObject, globalNames) => {
           {
             let sequence;
             if (
-              utils.isObject(curArg) &&
-              (sequence = utils.tryConvertSequence(
+              $webidl2js.isObject(curArg) &&
+              (sequence = $webidl2js.tryConvertSequence(
                 globalObject,
                 curArg,
                 (item) => {
-                  if (!utils.isObject(item)) {
+                  if (!$webidl2js.isObject(item)) {
                     throw new globalObject.TypeError(
                       `Failed to construct 'URLSearchParams': parameter 1's element is not an iterable object.`,
                     );
@@ -144,7 +144,7 @@ exports.install = (globalObject, globalNames) => {
                     const V = [];
                     const tmp = item;
                     for (let nextItem of tmp) {
-                      nextItem = conversions["USVString"](nextItem, {
+                      nextItem = $conversions["USVString"](nextItem, {
                         context: `Failed to construct 'URLSearchParams': parameter 1's element's element`,
                         globals: globalObject,
                       });
@@ -159,8 +159,8 @@ exports.install = (globalObject, globalNames) => {
               )) !== undefined
             ) {
               curArg = sequence;
-            } else if (utils.isObject(curArg)) {
-              if (!utils.isObject(curArg)) {
+            } else if ($webidl2js.isObject(curArg)) {
+              if (!$webidl2js.isObject(curArg)) {
                 throw new globalObject.TypeError(
                   `Failed to construct 'URLSearchParams': parameter 1 record is not an object.`,
                 );
@@ -171,14 +171,14 @@ exports.install = (globalObject, globalNames) => {
                   if (desc && desc.enumerable) {
                     let typedKey = key;
 
-                    typedKey = conversions["USVString"](typedKey, {
+                    typedKey = $conversions["USVString"](typedKey, {
                       context: `Failed to construct 'URLSearchParams': parameter 1 record's key`,
                       globals: globalObject,
                     });
 
                     let typedValue = curArg[key];
 
-                    typedValue = conversions["USVString"](typedValue, {
+                    typedValue = $conversions["USVString"](typedValue, {
                       context: `Failed to construct 'URLSearchParams': parameter 1 record's value`,
                       globals: globalObject,
                     });
@@ -189,7 +189,7 @@ exports.install = (globalObject, globalNames) => {
                 curArg = result;
               }
             } else {
-              curArg = conversions["USVString"](curArg, {
+              curArg = $conversions["USVString"](curArg, {
                 context: `Failed to construct 'URLSearchParams': parameter 1`,
                 globals: globalObject,
               });
@@ -213,7 +213,7 @@ exports.install = (globalObject, globalNames) => {
       const args = [];
       {
         let curArg = arguments[0];
-        curArg = conversions["USVString"](curArg, {
+        curArg = $conversions["USVString"](curArg, {
           context: `Failed to execute 'append' on 'URLSearchParams': parameter 1`,
           globals: globalObject,
         });
@@ -221,7 +221,7 @@ exports.install = (globalObject, globalNames) => {
       }
       {
         let curArg = arguments[1];
-        curArg = conversions["USVString"](curArg, {
+        curArg = $conversions["USVString"](curArg, {
           context: `Failed to execute 'append' on 'URLSearchParams': parameter 2`,
           globals: globalObject,
         });
@@ -240,7 +240,7 @@ exports.install = (globalObject, globalNames) => {
       const args = [];
       {
         let curArg = arguments[0];
-        curArg = conversions["USVString"](curArg, {
+        curArg = $conversions["USVString"](curArg, {
           context: `Failed to execute 'delete' on 'URLSearchParams': parameter 1`,
           globals: globalObject,
         });
@@ -259,7 +259,7 @@ exports.install = (globalObject, globalNames) => {
       const args = [];
       {
         let curArg = arguments[0];
-        curArg = conversions["USVString"](curArg, {
+        curArg = $conversions["USVString"](curArg, {
           context: `Failed to execute 'get' on 'URLSearchParams': parameter 1`,
           globals: globalObject,
         });
@@ -278,13 +278,13 @@ exports.install = (globalObject, globalNames) => {
       const args = [];
       {
         let curArg = arguments[0];
-        curArg = conversions["USVString"](curArg, {
+        curArg = $conversions["USVString"](curArg, {
           context: `Failed to execute 'getAll' on 'URLSearchParams': parameter 1`,
           globals: globalObject,
         });
         args.push(curArg);
       }
-      return utils.tryWrapperForImpl($impl.getAll(...args));
+      return $webidl2js.tryWrapperForImpl($impl.getAll(...args));
     }
 
     has(name) {
@@ -297,7 +297,7 @@ exports.install = (globalObject, globalNames) => {
       const args = [];
       {
         let curArg = arguments[0];
-        curArg = conversions["USVString"](curArg, {
+        curArg = $conversions["USVString"](curArg, {
           context: `Failed to execute 'has' on 'URLSearchParams': parameter 1`,
           globals: globalObject,
         });
@@ -316,7 +316,7 @@ exports.install = (globalObject, globalNames) => {
       const args = [];
       {
         let curArg = arguments[0];
-        curArg = conversions["USVString"](curArg, {
+        curArg = $conversions["USVString"](curArg, {
           context: `Failed to execute 'set' on 'URLSearchParams': parameter 1`,
           globals: globalObject,
         });
@@ -324,7 +324,7 @@ exports.install = (globalObject, globalNames) => {
       }
       {
         let curArg = arguments[1];
-        curArg = conversions["USVString"](curArg, {
+        curArg = $conversions["USVString"](curArg, {
           context: `Failed to execute 'set' on 'URLSearchParams': parameter 2`,
           globals: globalObject,
         });
@@ -372,14 +372,14 @@ exports.install = (globalObject, globalNames) => {
       let pairs = Array.from($impl);
       let i = 0;
       while (i < pairs.length) {
-        const [key, value] = pairs[i].map(utils.tryWrapperForImpl);
+        const [key, value] = pairs[i].map($webidl2js.tryWrapperForImpl);
         callback.call(thisArg, value, key, this);
         pairs = Array.from($impl);
         i++;
       }
     }
   }
-  utils.makeEnumerable(URLSearchParams.prototype, $enumerablePrototypeMembers);
+  $webidl2js.makeEnumerable(URLSearchParams.prototype, $enumerablePrototypeMembers);
   Object.defineProperties(URLSearchParams.prototype, {
     [Symbol.toStringTag]: { value: "URLSearchParams", configurable: true },
     [Symbol.iterator]: {
@@ -396,9 +396,9 @@ exports.install = (globalObject, globalNames) => {
       value: "URLSearchParams Iterator",
     },
   });
-  utils.define(ctorRegistry["URLSearchParams Iterator"], {
+  $webidl2js.define(ctorRegistry["URLSearchParams Iterator"], {
     next() {
-      const internal = this && this[utils.iterInternalSymbol];
+      const internal = this && this[$webidl2js.iterInternalSymbol];
       if (!internal) {
         throw new globalObject.TypeError(
           "next() called on a value that is not a URLSearchParams iterator object",
@@ -416,7 +416,7 @@ exports.install = (globalObject, globalNames) => {
       internal.index = index + 1;
       return newObjectInRealm(
         globalObject,
-        utils.iteratorResult(pair.map(utils.tryWrapperForImpl), kind),
+        $webidl2js.iteratorResult(pair.map($webidl2js.tryWrapperForImpl), kind),
       );
     },
   });

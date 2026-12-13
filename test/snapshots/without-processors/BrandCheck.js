@@ -1,21 +1,21 @@
 "use strict";
 
-const conversions = require("webidl-conversions");
-const utils = require("./utils.js");
+const $conversions = require("webidl-conversions");
+const $webidl2js = require("./webidl2js-internals.js");
 
 const $enumerablePrototypeMembers = ["childMethod", "shadow", "objectUnion"];
-const ctorRegistrySymbol = utils.ctorRegistrySymbol;
+const ctorRegistrySymbol = $webidl2js.ctorRegistrySymbol;
 const BrandCheckParent = require("./BrandCheckParent.js");
 
 const interfaceName = "BrandCheck";
 
-const $interfaceDescriptor = utils.createInterfaceDescriptor(
+const $interfaceDescriptor = $webidl2js.createInterfaceDescriptor(
   () => BrandCheckParent.interfaceDescriptor,
 );
 exports.interfaceDescriptor = $interfaceDescriptor;
 
 function $requireImpl(wrapper, globalObject, context) {
-  return utils.requireImplForWrapper(
+  return $webidl2js.requireImplForWrapper(
     wrapper,
     $interfaceDescriptor,
     globalObject,
@@ -25,13 +25,13 @@ function $requireImpl(wrapper, globalObject, context) {
 }
 
 exports.is = (value) => {
-  return utils.implForWrapperWithInterface(value, $interfaceDescriptor) !== null;
+  return $webidl2js.implForWrapperWithInterface(value, $interfaceDescriptor) !== null;
 };
 exports.isImpl = (value) => {
-  return utils.isObject(value) && value instanceof Impl.implementation;
+  return $webidl2js.isObject(value) && value instanceof Impl.implementation;
 };
 exports.convert = (globalObject, value, { context = "The provided value" } = {}) => {
-  const impl = utils.implForWrapperWithInterface(value, $interfaceDescriptor);
+  const impl = $webidl2js.implForWrapperWithInterface(value, $interfaceDescriptor);
   if (impl !== null) {
     return impl;
   }
@@ -44,7 +44,7 @@ function makeWrapper(globalObject, newTarget) {
     proto = newTarget.prototype;
   }
 
-  if (!utils.isObject(proto)) {
+  if (!$webidl2js.isObject(proto)) {
     proto = globalObject[ctorRegistrySymbol]["BrandCheck"].prototype;
   }
 
@@ -58,7 +58,7 @@ exports.create = (globalObject, constructorArgs, privateData) => {
 
 exports.createImpl = (globalObject, constructorArgs, privateData) => {
   const wrapper = exports.create(globalObject, constructorArgs, privateData);
-  return utils.implForWrapper(wrapper);
+  return $webidl2js.implForWrapper(wrapper);
 };
 
 exports._internalSetup = (wrapper, globalObject) => {
@@ -71,8 +71,8 @@ exports.setup = (wrapper, globalObject, constructorArgs = [], privateData = {}) 
   exports._internalSetup(wrapper, globalObject);
   const impl = new Impl.implementation(globalObject, constructorArgs, privateData);
 
-  utils.registerWrapper(wrapper, impl, $interfaceDescriptor);
-  impl[utils.wrapperSymbol] = wrapper;
+  $webidl2js.registerWrapper(wrapper, impl, $interfaceDescriptor);
+  impl[$webidl2js.wrapperSymbol] = wrapper;
   if (Impl.init) {
     Impl.init(impl);
   }
@@ -85,8 +85,8 @@ exports.new = (globalObject, newTarget) => {
   exports._internalSetup(wrapper, globalObject);
   const impl = Object.create(Impl.implementation.prototype);
 
-  utils.registerWrapper(wrapper, impl, $interfaceDescriptor);
-  impl[utils.wrapperSymbol] = wrapper;
+  $webidl2js.registerWrapper(wrapper, impl, $interfaceDescriptor);
+  impl[$webidl2js.wrapperSymbol] = wrapper;
   if (Impl.init) {
     Impl.init(impl);
   }
@@ -100,7 +100,7 @@ exports.install = (globalObject, globalNames) => {
     return;
   }
 
-  const ctorRegistry = utils.initCtorRegistry(globalObject);
+  const ctorRegistry = $webidl2js.initCtorRegistry(globalObject);
   class BrandCheck extends globalObject.BrandCheckParent {
     constructor() {
       return exports.setup(Object.create(new.target.prototype), globalObject, undefined);
@@ -121,7 +121,7 @@ exports.install = (globalObject, globalNames) => {
       const args = [];
       {
         let curArg = arguments[0];
-        curArg = conversions["any"](curArg, {
+        curArg = $conversions["any"](curArg, {
           context: `Failed to execute 'shadow' on 'BrandCheck': parameter 1`,
           globals: globalObject,
         });
@@ -140,15 +140,15 @@ exports.install = (globalObject, globalNames) => {
       const args = [];
       {
         let curArg = arguments[0];
-        if (utils.isObject(curArg)) {
-          curArg = utils.tryImplForWrapper(curArg);
+        if ($webidl2js.isObject(curArg)) {
+          curArg = $webidl2js.tryImplForWrapper(curArg);
         } else if (typeof curArg === "number") {
-          curArg = conversions["double"](curArg, {
+          curArg = $conversions["double"](curArg, {
             context: `Failed to execute 'objectUnion' on 'BrandCheck': parameter 1`,
             globals: globalObject,
           });
         } else {
-          curArg = conversions["double"](curArg, {
+          curArg = $conversions["double"](curArg, {
             context: `Failed to execute 'objectUnion' on 'BrandCheck': parameter 1`,
             globals: globalObject,
           });
@@ -158,7 +158,7 @@ exports.install = (globalObject, globalNames) => {
       return $impl.objectUnion(...args);
     }
   }
-  utils.makeEnumerable(BrandCheck.prototype, $enumerablePrototypeMembers);
+  $webidl2js.makeEnumerable(BrandCheck.prototype, $enumerablePrototypeMembers);
   Object.defineProperties(BrandCheck.prototype, {
     [Symbol.toStringTag]: { value: "BrandCheck", configurable: true },
   });

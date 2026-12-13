@@ -1,14 +1,14 @@
 "use strict";
 
-const conversions = require("webidl-conversions");
-const utils = require("./utils.js");
+const $conversions = require("webidl-conversions");
+const $webidl2js = require("./webidl2js-internals.js");
 
 exports._convertInherit = (globalObject, obj, ret, { context = "The provided value" } = {}) => {
   {
     const key = "clamped";
     let value = obj === undefined || obj === null ? undefined : obj[key];
     if (value !== undefined) {
-      value = conversions["octet"](value, {
+      value = $conversions["octet"](value, {
         context: `${context}'s 'clamped' member`,
         globals: globalObject,
         clamp: true,
@@ -22,7 +22,7 @@ exports._convertInherit = (globalObject, obj, ret, { context = "The provided val
     const key = "ranged";
     let value = obj === undefined || obj === null ? undefined : obj[key];
     if (value !== undefined) {
-      value = conversions["unsigned short"](value, {
+      value = $conversions["unsigned short"](value, {
         context: `${context}'s 'ranged' member`,
         globals: globalObject,
         enforceRange: true,
@@ -36,7 +36,7 @@ exports._convertInherit = (globalObject, obj, ret, { context = "The provided val
     const key = "typedefClamped";
     let value = obj === undefined || obj === null ? undefined : obj[key];
     if (value !== undefined) {
-      value = conversions["unsigned short"](value, {
+      value = $conversions["unsigned short"](value, {
         context: `${context}'s 'typedefClamped' member`,
         globals: globalObject,
         clamp: true,
@@ -50,7 +50,7 @@ exports._convertInherit = (globalObject, obj, ret, { context = "The provided val
     const key = "typedefRanged";
     let value = obj === undefined || obj === null ? undefined : obj[key];
     if (value !== undefined) {
-      value = conversions["unsigned long"](value, {
+      value = $conversions["unsigned long"](value, {
         context: `${context}'s 'typedefRanged' member`,
         globals: globalObject,
         enforceRange: true,

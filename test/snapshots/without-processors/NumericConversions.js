@@ -1,7 +1,7 @@
 "use strict";
 
-const conversions = require("webidl-conversions");
-const utils = require("./utils.js");
+const $conversions = require("webidl-conversions");
+const $webidl2js = require("./webidl2js-internals.js");
 
 const $enumerablePrototypeMembers = [
   "convert",
@@ -13,16 +13,16 @@ const $enumerablePrototypeMembers = [
   "typedefClamped",
   "typedefRanged",
 ];
-const newObjectInRealm = utils.newObjectInRealm;
-const ctorRegistrySymbol = utils.ctorRegistrySymbol;
+const newObjectInRealm = $webidl2js.newObjectInRealm;
+const ctorRegistrySymbol = $webidl2js.ctorRegistrySymbol;
 
 const interfaceName = "NumericConversions";
 
-const $interfaceDescriptor = utils.createInterfaceDescriptor();
+const $interfaceDescriptor = $webidl2js.createInterfaceDescriptor();
 exports.interfaceDescriptor = $interfaceDescriptor;
 
 function $requireImpl(wrapper, globalObject, context) {
-  return utils.requireImplForWrapper(
+  return $webidl2js.requireImplForWrapper(
     wrapper,
     $interfaceDescriptor,
     globalObject,
@@ -32,13 +32,13 @@ function $requireImpl(wrapper, globalObject, context) {
 }
 
 exports.is = (value) => {
-  return utils.implForWrapperWithInterface(value, $interfaceDescriptor) !== null;
+  return $webidl2js.implForWrapperWithInterface(value, $interfaceDescriptor) !== null;
 };
 exports.isImpl = (value) => {
-  return utils.isObject(value) && value instanceof Impl.implementation;
+  return $webidl2js.isObject(value) && value instanceof Impl.implementation;
 };
 exports.convert = (globalObject, value, { context = "The provided value" } = {}) => {
-  const impl = utils.implForWrapperWithInterface(value, $interfaceDescriptor);
+  const impl = $webidl2js.implForWrapperWithInterface(value, $interfaceDescriptor);
   if (impl !== null) {
     return impl;
   }
@@ -49,7 +49,7 @@ exports.createDefaultAsyncIterator = (globalObject, target, kind) => {
   const ctorRegistry = globalObject[ctorRegistrySymbol];
   const asyncIteratorPrototype = ctorRegistry["NumericConversions AsyncIterator"];
   const iterator = Object.create(asyncIteratorPrototype);
-  Object.defineProperty(iterator, utils.iterInternalSymbol, {
+  Object.defineProperty(iterator, $webidl2js.iterInternalSymbol, {
     value: { target, kind, ongoingPromise: null, isFinished: false },
     configurable: true,
   });
@@ -62,7 +62,7 @@ function makeWrapper(globalObject, newTarget) {
     proto = newTarget.prototype;
   }
 
-  if (!utils.isObject(proto)) {
+  if (!$webidl2js.isObject(proto)) {
     proto = globalObject[ctorRegistrySymbol]["NumericConversions"].prototype;
   }
 
@@ -76,7 +76,7 @@ exports.create = (globalObject, constructorArgs, privateData) => {
 
 exports.createImpl = (globalObject, constructorArgs, privateData) => {
   const wrapper = exports.create(globalObject, constructorArgs, privateData);
-  return utils.implForWrapper(wrapper);
+  return $webidl2js.implForWrapper(wrapper);
 };
 
 exports._internalSetup = (wrapper, globalObject) => {};
@@ -87,8 +87,8 @@ exports.setup = (wrapper, globalObject, constructorArgs = [], privateData = {}) 
   exports._internalSetup(wrapper, globalObject);
   const impl = new Impl.implementation(globalObject, constructorArgs, privateData);
 
-  utils.registerWrapper(wrapper, impl, $interfaceDescriptor);
-  impl[utils.wrapperSymbol] = wrapper;
+  $webidl2js.registerWrapper(wrapper, impl, $interfaceDescriptor);
+  impl[$webidl2js.wrapperSymbol] = wrapper;
   if (Impl.init) {
     Impl.init(impl);
   }
@@ -101,8 +101,8 @@ exports.new = (globalObject, newTarget) => {
   exports._internalSetup(wrapper, globalObject);
   const impl = Object.create(Impl.implementation.prototype);
 
-  utils.registerWrapper(wrapper, impl, $interfaceDescriptor);
-  impl[utils.wrapperSymbol] = wrapper;
+  $webidl2js.registerWrapper(wrapper, impl, $interfaceDescriptor);
+  impl[$webidl2js.wrapperSymbol] = wrapper;
   if (Impl.init) {
     Impl.init(impl);
   }
@@ -116,7 +116,7 @@ exports.install = (globalObject, globalNames) => {
     return;
   }
 
-  const ctorRegistry = utils.initCtorRegistry(globalObject);
+  const ctorRegistry = $webidl2js.initCtorRegistry(globalObject);
   class NumericConversions {
     constructor(clamped, ranged) {
       if (arguments.length < 2) {
@@ -127,7 +127,7 @@ exports.install = (globalObject, globalNames) => {
       const args = [];
       {
         let curArg = arguments[0];
-        curArg = conversions["octet"](curArg, {
+        curArg = $conversions["octet"](curArg, {
           context: `Failed to construct 'NumericConversions': parameter 1`,
           globals: globalObject,
           clamp: true,
@@ -136,7 +136,7 @@ exports.install = (globalObject, globalNames) => {
       }
       {
         let curArg = arguments[1];
-        curArg = conversions["unsigned short"](curArg, {
+        curArg = $conversions["unsigned short"](curArg, {
           context: `Failed to construct 'NumericConversions': parameter 2`,
           globals: globalObject,
           enforceRange: true,
@@ -156,7 +156,7 @@ exports.install = (globalObject, globalNames) => {
       const args = [];
       {
         let curArg = arguments[0];
-        curArg = conversions["octet"](curArg, {
+        curArg = $conversions["octet"](curArg, {
           context: `Failed to execute 'convert' on 'NumericConversions': parameter 1`,
           globals: globalObject,
           clamp: true,
@@ -165,7 +165,7 @@ exports.install = (globalObject, globalNames) => {
       }
       {
         let curArg = arguments[1];
-        curArg = conversions["unsigned short"](curArg, {
+        curArg = $conversions["unsigned short"](curArg, {
           context: `Failed to execute 'convert' on 'NumericConversions': parameter 2`,
           globals: globalObject,
           enforceRange: true,
@@ -185,7 +185,7 @@ exports.install = (globalObject, globalNames) => {
       const args = [];
       {
         let curArg = arguments[0];
-        curArg = conversions["unsigned short"](curArg, {
+        curArg = $conversions["unsigned short"](curArg, {
           context: `Failed to execute 'convertTypedefs' on 'NumericConversions': parameter 1`,
           globals: globalObject,
           clamp: true,
@@ -194,7 +194,7 @@ exports.install = (globalObject, globalNames) => {
       }
       {
         let curArg = arguments[1];
-        curArg = conversions["unsigned long"](curArg, {
+        curArg = $conversions["unsigned long"](curArg, {
           context: `Failed to execute 'convertTypedefs' on 'NumericConversions': parameter 2`,
           globals: globalObject,
           enforceRange: true,
@@ -214,7 +214,7 @@ exports.install = (globalObject, globalNames) => {
       const args = [];
       {
         let curArg = arguments[0];
-        if (!utils.isObject(curArg)) {
+        if (!$webidl2js.isObject(curArg)) {
           throw new globalObject.TypeError(
             `Failed to execute 'convertElements' on 'NumericConversions': parameter 1 is not an iterable object.`,
           );
@@ -222,7 +222,7 @@ exports.install = (globalObject, globalNames) => {
           const V = [];
           const tmp = curArg;
           for (let nextItem of tmp) {
-            nextItem = conversions["octet"](nextItem, {
+            nextItem = $conversions["octet"](nextItem, {
               context: `Failed to execute 'convertElements' on 'NumericConversions': parameter 1's element`,
               globals: globalObject,
               clamp: true,
@@ -236,7 +236,7 @@ exports.install = (globalObject, globalNames) => {
       }
       {
         let curArg = arguments[1];
-        if (!utils.isObject(curArg)) {
+        if (!$webidl2js.isObject(curArg)) {
           throw new globalObject.TypeError(
             `Failed to execute 'convertElements' on 'NumericConversions': parameter 2 is not an iterable object.`,
           );
@@ -244,7 +244,7 @@ exports.install = (globalObject, globalNames) => {
           const V = [];
           const tmp = curArg;
           for (let nextItem of tmp) {
-            nextItem = conversions["unsigned short"](nextItem, {
+            nextItem = $conversions["unsigned short"](nextItem, {
               context: `Failed to execute 'convertElements' on 'NumericConversions': parameter 2's element`,
               globals: globalObject,
               enforceRange: true,
@@ -265,7 +265,7 @@ exports.install = (globalObject, globalNames) => {
       const args = [];
       if (arguments[0] !== undefined) {
         args[0] = arguments[0];
-        args[0] = conversions["octet"](args[0], {
+        args[0] = $conversions["octet"](args[0], {
           context: `Failed to execute 'values' on 'NumericConversions': parameter 1`,
           globals: globalObject,
           clamp: true,
@@ -276,7 +276,7 @@ exports.install = (globalObject, globalNames) => {
 
       if (arguments[1] !== undefined) {
         args[1] = arguments[1];
-        args[1] = conversions["unsigned short"](args[1], {
+        args[1] = $conversions["unsigned short"](args[1], {
           context: `Failed to execute 'values' on 'NumericConversions': parameter 2`,
           globals: globalObject,
           enforceRange: true,
@@ -286,8 +286,8 @@ exports.install = (globalObject, globalNames) => {
       }
 
       const asyncIterator = exports.createDefaultAsyncIterator(globalObject, $impl, "value");
-      if ($impl[utils.asyncIteratorInit]) {
-        $impl[utils.asyncIteratorInit](asyncIterator, args);
+      if ($impl[$webidl2js.asyncIteratorInit]) {
+        $impl[$webidl2js.asyncIteratorInit](asyncIterator, args);
       }
       return asyncIterator;
     }
@@ -300,7 +300,7 @@ exports.install = (globalObject, globalNames) => {
     set clamped(V) {
       const $impl = $requireImpl(this ?? globalObject, globalObject, "set clamped");
 
-      V = conversions["octet"](V, {
+      V = $conversions["octet"](V, {
         context: `Failed to set the 'clamped' property on 'NumericConversions': The provided value`,
         globals: globalObject,
         clamp: true,
@@ -317,7 +317,7 @@ exports.install = (globalObject, globalNames) => {
     set ranged(V) {
       const $impl = $requireImpl(this ?? globalObject, globalObject, "set ranged");
 
-      V = conversions["unsigned short"](V, {
+      V = $conversions["unsigned short"](V, {
         context: `Failed to set the 'ranged' property on 'NumericConversions': The provided value`,
         globals: globalObject,
         enforceRange: true,
@@ -328,13 +328,13 @@ exports.install = (globalObject, globalNames) => {
 
     get typedefClamped() {
       const $impl = $requireImpl(this ?? globalObject, globalObject, "get typedefClamped");
-      return utils.tryWrapperForImpl($impl["typedefClamped"]);
+      return $webidl2js.tryWrapperForImpl($impl["typedefClamped"]);
     }
 
     set typedefClamped(V) {
       const $impl = $requireImpl(this ?? globalObject, globalObject, "set typedefClamped");
 
-      V = conversions["unsigned short"](V, {
+      V = $conversions["unsigned short"](V, {
         context: `Failed to set the 'typedefClamped' property on 'NumericConversions': The provided value`,
         globals: globalObject,
         clamp: true,
@@ -345,13 +345,13 @@ exports.install = (globalObject, globalNames) => {
 
     get typedefRanged() {
       const $impl = $requireImpl(this ?? globalObject, globalObject, "get typedefRanged");
-      return utils.tryWrapperForImpl($impl["typedefRanged"]);
+      return $webidl2js.tryWrapperForImpl($impl["typedefRanged"]);
     }
 
     set typedefRanged(V) {
       const $impl = $requireImpl(this ?? globalObject, globalObject, "set typedefRanged");
 
-      V = conversions["unsigned long"](V, {
+      V = $conversions["unsigned long"](V, {
         context: `Failed to set the 'typedefRanged' property on 'NumericConversions': The provided value`,
         globals: globalObject,
         enforceRange: true,
@@ -360,7 +360,7 @@ exports.install = (globalObject, globalNames) => {
       $impl["typedefRanged"] = V;
     }
   }
-  utils.makeEnumerable(NumericConversions.prototype, $enumerablePrototypeMembers);
+  $webidl2js.makeEnumerable(NumericConversions.prototype, $enumerablePrototypeMembers);
   Object.defineProperties(NumericConversions.prototype, {
     [Symbol.toStringTag]: { value: "NumericConversions", configurable: true },
     [Symbol.asyncIterator]: {
@@ -380,9 +380,9 @@ exports.install = (globalObject, globalNames) => {
       },
     },
   );
-  utils.define(ctorRegistry["NumericConversions AsyncIterator"], {
+  $webidl2js.define(ctorRegistry["NumericConversions AsyncIterator"], {
     next() {
-      const internal = this && this[utils.iterInternalSymbol];
+      const internal = this && this[$webidl2js.iterInternalSymbol];
       if (!internal) {
         return globalObject.Promise.reject(
           new globalObject.TypeError(
@@ -398,16 +398,16 @@ exports.install = (globalObject, globalNames) => {
           );
         }
 
-        const nextPromise = internal.target[utils.asyncIteratorNext](this);
+        const nextPromise = internal.target[$webidl2js.asyncIteratorNext](this);
         return nextPromise.then(
           (next) => {
             internal.ongoingPromise = null;
-            if (next === utils.asyncIteratorEOI) {
+            if (next === $webidl2js.asyncIteratorEOI) {
               internal.isFinished = true;
               return newObjectInRealm(globalObject, { value: undefined, done: true });
             }
             return newObjectInRealm(globalObject, {
-              value: utils.tryWrapperForImpl(next),
+              value: $webidl2js.tryWrapperForImpl(next),
               done: false,
             });
           },

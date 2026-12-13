@@ -3,36 +3,36 @@
 const { describe, test } = require("node:test");
 const assert = require("node:assert/strict");
 const vm = require("node:vm");
-const utils = require("../lib/output/utils");
+const webidl2js = require("../lib/output/webidl2js-internals.js");
 
-describe("utils.js", () => {
+describe("webidl2js-internals.js", () => {
   describe("wrapper associations", () => {
     test("returns null for missing associations and preserves unknown values in try helpers", () => {
       for (const value of [undefined, null, false, 0, 1n, "", {}, Symbol("value")]) {
-        assert.equal(utils.wrapperForImpl(value), null);
-        assert.equal(utils.implForWrapper(value), null);
-        assert.equal(utils.tryWrapperForImpl(value), value);
-        assert.equal(utils.tryImplForWrapper(value), value);
+        assert.equal(webidl2js.wrapperForImpl(value), null);
+        assert.equal(webidl2js.implForWrapper(value), null);
+        assert.equal(webidl2js.tryWrapperForImpl(value), value);
+        assert.equal(webidl2js.tryImplForWrapper(value), value);
       }
     });
 
     test("rejects replacement of an existing implementation or interface brand", () => {
       const wrapper = {};
       const impl = {};
-      const descriptor = utils.createInterfaceDescriptor();
-      const otherDescriptor = utils.createInterfaceDescriptor();
-      utils.registerWrapper(wrapper, impl, descriptor);
-      assert.throws(() => utils.registerWrapper(wrapper, {}, otherDescriptor), TypeError);
-      assert.equal(utils.implForWrapper(wrapper), impl);
-      assert.equal(utils.implForWrapperWithInterface(wrapper, descriptor), impl);
-      assert.equal(utils.implForWrapperWithInterface(wrapper, otherDescriptor), null);
+      const descriptor = webidl2js.createInterfaceDescriptor();
+      const otherDescriptor = webidl2js.createInterfaceDescriptor();
+      webidl2js.registerWrapper(wrapper, impl, descriptor);
+      assert.throws(() => webidl2js.registerWrapper(wrapper, {}, otherDescriptor), TypeError);
+      assert.equal(webidl2js.implForWrapper(wrapper), impl);
+      assert.equal(webidl2js.implForWrapperWithInterface(wrapper, descriptor), impl);
+      assert.equal(webidl2js.implForWrapperWithInterface(wrapper, otherDescriptor), null);
     });
 
     test("untyped lookup ignores extra callback arguments", () => {
       const wrapper = {};
       const impl = {};
-      utils.registerWrapper(wrapper, impl, utils.createInterfaceDescriptor());
-      assert.deepEqual([{}, wrapper].map(utils.implForWrapper), [null, impl]);
+      webidl2js.registerWrapper(wrapper, impl, webidl2js.createInterfaceDescriptor());
+      assert.deepEqual([{}, wrapper].map(webidl2js.implForWrapper), [null, impl]);
     });
   });
 
@@ -41,21 +41,21 @@ describe("utils.js", () => {
 
     for (const primitive of primitives) {
       test(primitive === null ? "null" : typeof primitive, () => {
-        assert.equal(utils.isObject(primitive), false);
+        assert.equal(webidl2js.isObject(primitive), false);
       });
     }
 
     test("bigint", () => {
-      assert.equal(utils.isObject(123n), false);
+      assert.equal(webidl2js.isObject(123n), false);
     });
 
     test("object", () => {
-      assert.equal(utils.isObject({}), true);
+      assert.equal(webidl2js.isObject({}), true);
     });
 
     test("function", () => {
       assert.equal(
-        utils.isObject(() => {}),
+        webidl2js.isObject(() => {}),
         true,
       );
     });
@@ -64,16 +64,16 @@ describe("utils.js", () => {
   describe("newObjectInRealm", () => {
     test("creates a new object in the given realm with the properties of the given object", () => {
       const realm = { Object: function Object() {}, Array };
-      const object = utils.newObjectInRealm(realm, { foo: 42 });
+      const object = webidl2js.newObjectInRealm(realm, { foo: 42 });
       assert(object instanceof realm.Object);
       assert.deepEqual({ ...object }, { foo: 42 });
     });
 
     test("uses the captured intrinsic Object, not the current realm.Object", () => {
       const realm = { Object, Array };
-      utils.initCtorRegistry(realm);
+      webidl2js.initCtorRegistry(realm);
       realm.Object = function Object() {};
-      const object = utils.newObjectInRealm(realm, {});
+      const object = webidl2js.newObjectInRealm(realm, {});
       assert(object instanceof Object);
       assert(!(object instanceof realm.Object));
     });
@@ -206,7 +206,7 @@ describe("utils.js", () => {
       test(`accepts ${label}`, async () => {
         const iterable = factory();
         const isAsync = label.includes("async");
-        const asyncSequence = utils.convertAsyncSequence(globalObject, iterable, (x) => x);
+        const asyncSequence = webidl2js.convertAsyncSequence(globalObject, iterable, (x) => x);
 
         assert.equal(asyncSequence.object, iterable);
         assert.equal(
@@ -214,7 +214,7 @@ describe("utils.js", () => {
           isAsync ? iterable[Symbol.asyncIterator] : iterable[Symbol.iterator],
         );
         assert.equal(asyncSequence.type, isAsync ? "async" : "sync");
-        assert.equal(utils.wrapperForImpl(asyncSequence), iterable);
+        assert.equal(webidl2js.wrapperForImpl(asyncSequence), iterable);
 
         const iterator = asyncSequence[Symbol.asyncIterator]();
         assert.deepEqual(await iterator.next(), { done: false, value: "a" });
@@ -251,7 +251,7 @@ describe("utils.js", () => {
     for (const [label, iterable] of badIterables) {
       test(`throws on invalid iterables; specifically ${label}`, () => {
         assert.throws(() => {
-          utils.convertAsyncSequence(globalObject, iterable, (x) => x);
+          webidl2js.convertAsyncSequence(globalObject, iterable, (x) => x);
         }, globalObject.TypeError);
       });
     }
@@ -262,7 +262,7 @@ describe("utils.js", () => {
           return { return: 1 };
         },
       };
-      const sequence = utils.convertAsyncSequence(globalObject, iterable, (x) => x);
+      const sequence = webidl2js.convertAsyncSequence(globalObject, iterable, (x) => x);
       await assert.rejects(sequence[Symbol.asyncIterator]().return(), globalObject.TypeError);
     });
 
@@ -283,7 +283,7 @@ describe("utils.js", () => {
 
     for (const [label, iterable] of badIteratorMethods) {
       test(`throws when opening iterables with bad iterator methods; specifically ${label}`, () => {
-        const asyncSequence = utils.convertAsyncSequence(globalObject, iterable, (x) => x);
+        const asyncSequence = webidl2js.convertAsyncSequence(globalObject, iterable, (x) => x);
         assert.throws(() => {
           asyncSequence[Symbol.asyncIterator]();
         }, globalObject.TypeError);

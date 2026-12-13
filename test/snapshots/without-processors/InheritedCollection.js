@@ -1,26 +1,26 @@
 "use strict";
 
-const conversions = require("webidl-conversions");
-const utils = require("./utils.js");
+const $conversions = require("webidl-conversions");
+const $webidl2js = require("./webidl2js-internals.js");
 
-const ctorRegistrySymbol = utils.ctorRegistrySymbol;
+const ctorRegistrySymbol = $webidl2js.ctorRegistrySymbol;
 const HTMLFormControlsCollection = require("./HTMLFormControlsCollection.js");
 
 const interfaceName = "InheritedCollection";
 
-const $interfaceDescriptor = utils.createInterfaceDescriptor(
+const $interfaceDescriptor = $webidl2js.createInterfaceDescriptor(
   () => HTMLFormControlsCollection.interfaceDescriptor,
 );
 exports.interfaceDescriptor = $interfaceDescriptor;
 
 exports.is = (value) => {
-  return utils.implForWrapperWithInterface(value, $interfaceDescriptor) !== null;
+  return $webidl2js.implForWrapperWithInterface(value, $interfaceDescriptor) !== null;
 };
 exports.isImpl = (value) => {
-  return utils.isObject(value) && value instanceof Impl.implementation;
+  return $webidl2js.isObject(value) && value instanceof Impl.implementation;
 };
 exports.convert = (globalObject, value, { context = "The provided value" } = {}) => {
-  const impl = utils.implForWrapperWithInterface(value, $interfaceDescriptor);
+  const impl = $webidl2js.implForWrapperWithInterface(value, $interfaceDescriptor);
   if (impl !== null) {
     return impl;
   }
@@ -33,7 +33,7 @@ function makeWrapper(globalObject, newTarget) {
     proto = newTarget.prototype;
   }
 
-  if (!utils.isObject(proto)) {
+  if (!$webidl2js.isObject(proto)) {
     proto = globalObject[ctorRegistrySymbol]["InheritedCollection"].prototype;
   }
 
@@ -44,7 +44,7 @@ function makeProxy(wrapper, impl, globalObject, isOrdinary) {
   const handlers = proxyHandlerCache.get(globalObject);
   const proxyHandler = isOrdinary ? handlers.ordinary : handlers.other;
   // The target needs an implementation for proxy traps, but only the final proxy gets the interface brand.
-  utils.registerWrapper(wrapper, impl, undefined);
+  $webidl2js.registerWrapper(wrapper, impl, undefined);
   return new Proxy(wrapper, proxyHandler);
 }
 
@@ -55,7 +55,7 @@ exports.create = (globalObject, constructorArgs, privateData) => {
 
 exports.createImpl = (globalObject, constructorArgs, privateData) => {
   const wrapper = exports.create(globalObject, constructorArgs, privateData);
-  return utils.implForWrapper(wrapper);
+  return $webidl2js.implForWrapper(wrapper);
 };
 
 exports._internalSetup = (wrapper, globalObject) => {
@@ -76,8 +76,8 @@ const setup = (
 
   wrapper = makeProxy(wrapper, impl, globalObject, isOrdinary);
 
-  utils.registerWrapper(wrapper, impl, $interfaceDescriptor);
-  impl[utils.wrapperSymbol] = wrapper;
+  $webidl2js.registerWrapper(wrapper, impl, $interfaceDescriptor);
+  impl[$webidl2js.wrapperSymbol] = wrapper;
   if (Impl.init) {
     Impl.init(impl);
   }
@@ -92,8 +92,8 @@ exports.new = (globalObject, newTarget) => {
   const impl = Object.create(Impl.implementation.prototype);
   wrapper = makeProxy(wrapper, impl, globalObject, true);
 
-  utils.registerWrapper(wrapper, impl, $interfaceDescriptor);
-  impl[utils.wrapperSymbol] = wrapper;
+  $webidl2js.registerWrapper(wrapper, impl, $interfaceDescriptor);
+  impl[$webidl2js.wrapperSymbol] = wrapper;
   if (Impl.init) {
     Impl.init(impl);
   }
@@ -107,7 +107,7 @@ exports.install = (globalObject, globalNames) => {
     return;
   }
 
-  const ctorRegistry = utils.initCtorRegistry(globalObject);
+  const ctorRegistry = $webidl2js.initCtorRegistry(globalObject);
   class InheritedCollection extends globalObject.HTMLFormControlsCollection {
     constructor() {
       throw new globalObject.TypeError("Illegal constructor");
@@ -168,15 +168,15 @@ class ProxyHandler {
     if (typeof P === "symbol") {
       return Reflect.get(target, P, receiver);
     }
-    const impl = utils.implForWrapper(target);
+    const impl = $webidl2js.implForWrapper(target);
     let ignoreNamedProps = false;
 
-    if (utils.isArrayIndexPropName(P)) {
+    if ($webidl2js.isArrayIndexPropName(P)) {
       const index = P >>> 0;
 
       const indexedValue = impl.item(index);
       if (indexedValue !== null) {
-        return utils.tryWrapperForImpl(indexedValue);
+        return $webidl2js.tryWrapperForImpl(indexedValue);
       }
 
       ignoreNamedProps = true;
@@ -185,7 +185,7 @@ class ProxyHandler {
     if (!ignoreNamedProps && !this._hasPrototypeProperty(target, P)) {
       const namedValue = impl.namedItem(P);
       if (namedValue !== null && !(P in target)) {
-        return utils.tryWrapperForImpl(namedValue);
+        return $webidl2js.tryWrapperForImpl(namedValue);
       }
     }
 
@@ -208,14 +208,14 @@ class ProxyHandler {
   }
 
   ownKeys(target) {
-    const impl = utils.implForWrapper(target);
+    const impl = $webidl2js.implForWrapper(target);
     const keys = new Set();
 
-    for (const key of impl[utils.supportedPropertyIndices]) {
+    for (const key of impl[$webidl2js.supportedPropertyIndices]) {
       keys.add(`${key}`);
     }
 
-    for (const key of impl[utils.supportedPropertyNames]) {
+    for (const key of impl[$webidl2js.supportedPropertyNames]) {
       if (!(key in target)) {
         keys.add(`${key}`);
       }
@@ -231,10 +231,10 @@ class ProxyHandler {
     if (typeof P === "symbol") {
       return Reflect.getOwnPropertyDescriptor(target, P);
     }
-    const impl = utils.implForWrapper(target);
+    const impl = $webidl2js.implForWrapper(target);
     let ignoreNamedProps = false;
 
-    if (utils.isArrayIndexPropName(P)) {
+    if ($webidl2js.isArrayIndexPropName(P)) {
       const index = P >>> 0;
 
       const indexedValue = impl.item(index);
@@ -243,7 +243,7 @@ class ProxyHandler {
           writable: false,
           enumerable: true,
           configurable: true,
-          value: utils.tryWrapperForImpl(indexedValue),
+          value: $webidl2js.tryWrapperForImpl(indexedValue),
         };
       }
 
@@ -257,7 +257,7 @@ class ProxyHandler {
           writable: false,
           enumerable: true,
           configurable: true,
-          value: utils.tryWrapperForImpl(namedValue),
+          value: $webidl2js.tryWrapperForImpl(namedValue),
         };
       }
     }
@@ -269,15 +269,15 @@ class ProxyHandler {
     if (typeof P === "symbol") {
       return Reflect.set(target, P, V, receiver);
     }
-    const impl = utils.implForWrapper(target);
+    const impl = $webidl2js.implForWrapper(target);
     // The `receiver` argument refers to the Proxy exotic object or an object
     // that inherits from it, whereas `target` refers to the Proxy target:
-    if (utils.wrapperForImpl(impl) === receiver) {
+    if ($webidl2js.wrapperForImpl(impl) === receiver) {
       const globalObject = this._globalObject;
     }
     let ownDesc;
 
-    if (utils.isArrayIndexPropName(P)) {
+    if ($webidl2js.isArrayIndexPropName(P)) {
       const index = P >>> 0;
       const indexedValue = impl.item(index);
       if (indexedValue !== null) {
@@ -285,7 +285,7 @@ class ProxyHandler {
           writable: false,
           enumerable: true,
           configurable: true,
-          value: utils.tryWrapperForImpl(indexedValue),
+          value: $webidl2js.tryWrapperForImpl(indexedValue),
         };
       }
     }
@@ -293,18 +293,18 @@ class ProxyHandler {
     if (ownDesc === undefined) {
       ownDesc = Reflect.getOwnPropertyDescriptor(target, P);
     }
-    return utils.ordinarySetWithOwnDescriptor(target, P, V, receiver, ownDesc);
+    return $webidl2js.ordinarySetWithOwnDescriptor(target, P, V, receiver, ownDesc);
   }
 
   defineProperty(target, P, desc) {
     if (typeof P === "symbol") {
       return Reflect.defineProperty(target, P, desc);
     }
-    const impl = utils.implForWrapper(target);
+    const impl = $webidl2js.implForWrapper(target);
 
     const globalObject = this._globalObject;
 
-    if (utils.isArrayIndexPropName(P)) {
+    if ($webidl2js.isArrayIndexPropName(P)) {
       return false;
     }
     if (!Object.hasOwn(target, P)) {
@@ -320,11 +320,11 @@ class ProxyHandler {
     if (typeof P === "symbol") {
       return Reflect.deleteProperty(target, P);
     }
-    const impl = utils.implForWrapper(target);
+    const impl = $webidl2js.implForWrapper(target);
 
     const globalObject = this._globalObject;
 
-    if (utils.isArrayIndexPropName(P)) {
+    if ($webidl2js.isArrayIndexPropName(P)) {
       const index = P >>> 0;
       return !(impl.item(index) !== null);
     }

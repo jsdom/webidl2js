@@ -1,6 +1,6 @@
 "use strict";
 
-const utils = require("../output/utils.js");
+const webidl2js = require("../output/webidl2js-api.js");
 
 exports.implementation = class BrandCheckImpl {
   constructor() {
@@ -25,5 +25,5 @@ exports.implementation = class BrandCheckImpl {
 };
 
 exports.init = (impl) => {
-  impl.wrapperSeenDuringInit = utils.wrapperForImpl(impl);
+  impl.wrapperSeenDuringInit = webidl2js.wrapperForImpl(impl);
 };

@@ -7,6 +7,7 @@ webidl2js is a code generator that takes [Web IDL](http://heycam.github.io/webid
 As a very minimal example, the Web IDL file
 
 ```webidl
+[Exposed=Window]
 interface SomeInterface {
   unsigned long long add(unsigned long x, unsigned long y);
 };
@@ -25,8 +26,8 @@ exports.implementation = class SomeInterfaceImpl {
 will generate a JavaScript wrapper class file roughly like this:
 
 ```js
-const conversions = require("webidl-conversions");
-const utils = require("./utils.js");
+const $conversions = require("webidl-conversions");
+const $webidl2js = require("./webidl2js-internals.js");
 
 const Impl = require("./SomeInterface-impl.js").implementation;
 
@@ -36,27 +37,21 @@ class SomeInterface {
   }
 
   add(x, y) {
-    const impl = utils.implForWrapperWithInterface(this, $interfaceDescriptor);
-    if (impl === null) {
+    const $impl = $webidl2js.implForWrapperWithInterface(this, $interfaceDescriptor);
+    if ($impl === null) {
       throw new TypeError("Illegal invocation");
     }
+
+    const context = "Failed to execute 'add' on 'SomeInterface'";
     if (arguments.length < 2) {
       throw new TypeError(
-        "Failed to execute 'add' on 'SomeInterface': 2 arguments required, but only " +
-          arguments.length +
-          " present.",
+        `${context}: 2 arguments required, but only ${arguments.length} present.`,
       );
     }
 
-    const args = [];
-    args[0] = conversions["unsigned long"](arguments[0], {
-      context: "Failed to execute 'add' on 'SomeInterface': parameter 1",
-    });
-    args[1] = conversions["unsigned long"](arguments[1], {
-      context: "Failed to execute 'add' on 'SomeInterface': parameter 2",
-    });
-
-    return impl.add(...args);
+    x = $conversions["unsigned long"](x, { context: `${context}: parameter 1` });
+    y = $conversions["unsigned long"](y, { context: `${context}: parameter 2` });
+    return $impl.add(x, y);
   }
 }
 
@@ -66,17 +61,16 @@ Object.defineProperties(SomeInterface.prototype, {
 });
 
 exports.create = (globalObject, constructorArgs = [], privateData = {}) => {
-  const ctor = globalObject[utils.ctorRegistrySymbol].SomeInterface;
-  const obj = Object.create(ctor.prototype);
-  const impl = new Impl(constructorArgs, privateData);
-  utils.registerWrapper(obj, impl, $interfaceDescriptor);
-  impl[utils.wrapperSymbol] = obj;
+  const obj = Object.create(SomeInterface.prototype);
+  const impl = new Impl(globalObject, constructorArgs, privateData);
+  $webidl2js.registerWrapper(obj, impl, $interfaceDescriptor);
+  impl[$webidl2js.wrapperSymbol] = obj;
   return obj;
 };
 
-const $interfaceDescriptor = utils.createInterfaceDescriptor();
+const $interfaceDescriptor = $webidl2js.createInterfaceDescriptor();
 
-exports.is = (obj) => utils.implForWrapperWithInterface(obj, $interfaceDescriptor) !== null;
+exports.is = (obj) => $webidl2js.implForWrapperWithInterface(obj, $interfaceDescriptor) !== null;
 ```
 
 The above is a simplification of the actual generated code, but should give you some idea of what's going on. We bring your attention to a few points:
@@ -122,7 +116,10 @@ Finally, the `generate()` method will generate corresponding wrapper class files
 
 In this example, a file at `idl/SomeInterface.webidl` would generate a new wrapper class at `wrappers/SomeInterface.js`, which would refer to an implementation class at `impls/SomeInterface-impl.js`. (In practice, usually at least two of these directories are the same, making `implSuffix` a useful option.)
 
-The transformer will also generate a file named `utils.js` inside the wrapper class directory, which contains utilities used by all the wrapper class files.
+The transformer also writes two files to the wrapper class directory. Include both when distributing the generated code.
+
+- [`webidl2js-api.js`](#generated-utilities) exports the functions and symbols you can use in your own code.
+- `webidl2js-internals.js` contains the private implementation shared by the wrappers and `webidl2js-api.js`. Its exports can change without notice.
 
 Note that webidl2js works best when there is a single transformer instance that knows about as many files as possible. This allows it to resolve type references, e.g. when one operation has an argument type referring to some other interface.
 
@@ -354,9 +351,9 @@ The wrapper class will take care of type conversions for the arguments, so you c
 
 The wrapper class will even convert any implementation classes you return to the corresponding wrapper classes. This allows you to usually stay entirely within the realm of impls and never deal with wrappers yourself.
 
-However, note that apart from Web IDL container return values, this impl-back-to-wrapper conversion doesn't work in a "deep" fashion. That is, if you directly return an impl, or return an array or object containing impls from a `sequence<>`, `FrozenArray<>`, or `record<>`-returning operation, the conversion will work. But if you return some other container (such as your own `NodeList` implementation) containing impls, the impl classes will escape to your consumers. To fix this, you'll need to manually use the `wrapperFromImpl` util to ensure consumers only ever see wrappers.
+However, note that apart from Web IDL container return values, this impl-back-to-wrapper conversion doesn't work in a "deep" fashion. That is, if you directly return an impl, or return an array or object containing impls from a `sequence<>`, `FrozenArray<>`, or `record<>`-returning operation, the conversion will work. But if you return some other container (such as your own `NodeList` implementation) containing impls, the impl classes will escape to your consumers. To fix this, use [`wrapperForImpl()`](#wrapperforimplimpl) to ensure consumers only ever see wrappers.
 
-The same holds true in reverse: if you accept some other container as an argument, then webidl2js will not automatically be able to find all the wrappers it contains an convert them into impls; you will need to use `implFromWrapper` before processing them.
+The same holds true in reverse. If you accept some other container as an argument, use [`implForWrapper()`](#implforwrapperwrapper) to convert the wrappers it contains into impls before processing them.
 
 Variadic operations are fully supported by webidl2js.
 
@@ -380,21 +377,21 @@ For an `ObservableArray<T>` attribute, the implementation property holds the bac
 
 When using the generated `new()` export, the caller is responsible for initializing the backing lists along with the rest of the implementation state before using the observable arrays.
 
-Use the symbol factories from the generated `utils.js` to implement the attribute's set and delete algorithms:
+Use the symbol factories from the generated `webidl2js-api.js` to implement the attribute's set and delete algorithms.
 
 ```js
-const utils = require("./utils.js");
+const webidl2js = require("./webidl2js-api.js");
 
 exports.implementation = class BuildingImpl {
   constructor() {
     this.employees = [];
   }
 
-  [utils.observableArraySet("employees")](value, index) {
+  [webidl2js.observableArraySet("employees")](value, index) {
     // Validate the employee or perform specification-defined side effects.
   }
 
-  [utils.observableArrayDelete("employees")](value, index) {
+  [webidl2js.observableArrayDelete("employees")](value, index) {
     // Perform specification-defined removal side effects.
   }
 };
@@ -420,13 +417,13 @@ stringifier           DOMString operation(); // `toString()` is not needed.
 
 IDL indexed and named properties require multiple things on the implementation class to work properly.
 
-The first is the getters, (optional) setters, and (optional) deleters operations. Much like stringifiers, getters, setters, and deleters can either be standalone or aliased to a named operation (though not an attribute). If an operation is standalone, then the implementation class must implement the following symbol-named methods. The `utils` object below refers to the default export from the generated utilities file `utils.js`.
+The first is the getters, (optional) setters, and (optional) deleters operations. Much like stringifiers, getters, setters, and deleters can either be standalone or aliased to a named operation (though not an attribute). If an operation is standalone, then the implementation class must implement the following symbol-named methods. Here, `webidl2js` refers to the exports of the generated `webidl2js-api.js`.
 
-- Getters: `utils.indexedGet`, `utils.namedGet`
-- Setters: `utils.indexedSetNew`, `utils.indexedSetExisting`, `utils.namedSetNew`, `utils.namedSetExisting`
-- Deleters: `utils.namedDelete`
+- Getters: `webidl2js.indexedGet`, `webidl2js.namedGet`
+- Setters: `webidl2js.indexedSetNew`, `webidl2js.indexedSetExisting`, `webidl2js.namedSetNew`, `webidl2js.namedSetExisting`
+- Deleters: `webidl2js.namedDelete`
 
-The second is the interface's supported property indices/names. By default, the implementation class should implement both a Boolean-returning `utils.supportsPropertyIndex`/`utils.supportsPropertyName` method that takes a single Number or String argument, respectively, and an iterable-returning `utils.supportedPropertyIndices`/`utils.supportedPropertyNames` for each variety of getters the interface exposes.
+The second is the interface's supported property indices/names. By default, the implementation class should implement both a Boolean-returning `webidl2js.supportsPropertyIndex`/`webidl2js.supportsPropertyName` method that takes a single Number or String argument, respectively, and an iterable-returning `webidl2js.supportedPropertyIndices`/`webidl2js.supportedPropertyNames` for each variety of getters the interface exposes.
 
 If the getter function always returns a constant value for unsupported properties, webidl2js also offers a non-standard extended attribute `[WebIDL2JSValueAsUnsupported]` (documented below) that would simply call the getter function to check if a property index/name is supported, so that `supportsPropertyIndex`/`supportsPropertyName` would not need to be implemented separately. However, when using the extended attribute, be very sure that the value specified in the attribute is returned _if and only if_ the property is unsupported.
 
@@ -438,11 +435,11 @@ For synchronous pair iterable declarations, the implementation class needs to im
 
 ### Async iterables
 
-[Asynchronous iterable declarations](https://heycam.github.io/webidl/#idl-async-iterable) require the implementation class to implement the following symbol-named methods, corresponding to algorithms from the Web IDL specification. The `utils` object below refers to the default export from the generated utilities file `utils.js`.
+[Asynchronous iterable declarations](https://heycam.github.io/webidl/#idl-async-iterable) require the implementation class to implement the following symbol-named methods, corresponding to algorithms from the Web IDL specification. Here, `webidl2js` refers to the exports of the generated `webidl2js-api.js`.
 
-- `utils.asyncIteratorNext`: corresponds to the [get the next iteration result](https://heycam.github.io/webidl/#dfn-get-the-next-iteration-result) algorithm, and receives a single argument containing an instance of the generated async iterator. For pair asynchronous iterables, the return value must be a `[key, value]` pair array, or `utils.asyncIteratorEOI` to signal the end of the iteration. For value asynchronous iterables, the return value must be the value, or `utils.asyncIteratorEOI` to signal the end of the iteration.
-- `utils.asyncIteratorInit`: corresponds to the [asynchronous iterator initialization steps](https://heycam.github.io/webidl/#asynchronous-iterator-initialization-steps), and receives two arguments: the instance of the generated async iterator, and an array containing the post-conversion arguments. This method is optional.
-- `utils.asyncIteratorReturn`: corresponds to the [asynchronous iterator return](https://heycam.github.io/webidl/#asynchronous-iterator-return) algorithm, and receives two arguments: the instance of the generated async iterator, and the argument passed to the `return()` method. This method is optional. Note that if you include it, you need to annote the async iterable declaration with [`[WebIDL2JSHasReturnSteps]`](#webidl2jshasreturnsteps).
+- `webidl2js.asyncIteratorNext`: corresponds to the [get the next iteration result](https://heycam.github.io/webidl/#dfn-get-the-next-iteration-result) algorithm, and receives a single argument containing an instance of the generated async iterator. For pair asynchronous iterables, the return value must be a `[key, value]` pair array, or `webidl2js.asyncIteratorEOI` to signal the end of the iteration. For value asynchronous iterables, the return value must be the value, or `webidl2js.asyncIteratorEOI` to signal the end of the iteration.
+- `webidl2js.asyncIteratorInit`: corresponds to the [asynchronous iterator initialization steps](https://heycam.github.io/webidl/#asynchronous-iterator-initialization-steps), and receives two arguments: the instance of the generated async iterator, and an array containing the post-conversion arguments. This method is optional.
+- `webidl2js.asyncIteratorReturn`: corresponds to the [asynchronous iterator return](https://heycam.github.io/webidl/#asynchronous-iterator-return) algorithm, and receives two arguments: the instance of the generated async iterator, and the argument passed to the `return()` method. This method is optional. Note that if you include it, you need to annote the async iterable declaration with [`[WebIDL2JSHasReturnSteps]`](#webidl2jshasreturnsteps).
 
 ### Other, non-exposed data and functionality
 
@@ -460,11 +457,17 @@ However, it is not required! The wrapper classes will have a correct inheritance
 
 In addition to the `implementation` export, for interfaces, your implementation class file can contain an `init` export. This would be a function taking as an argument an instance of the implementation class, and is called when any wrapper/implementation pairs are constructed (such as by the exports of the [generated wrapper module](https://github.com/jsdom/webidl2js#for-interfaces)). In particular, it is called even if they are constructed by [`new()`](newglobalobject), which does not invoke the implementation class constructor.
 
-## The generated utilities file
+## Generated utilities
 
-Along with the generated wrapper class files, webidl2js will also generate a utilities file, `utils.js`, in the same directory. (We may make the name less generic; see [#52](https://github.com/jsdom/webidl2js/issues/52) for this and other concerns.) This contains several functions for converting between wrapper and implementation classes.
+Import `webidl2js-api.js` from the same directory as the wrappers you are working with. Each copy of the generated code has its own symbols and wrapper associations.
 
-Using these functions should be rare, in ideal circumstances. Most of the time, you can operate entirely on wrapper classes from the outside, and entirely on implementation classes while writing implementation class code. But, exceptions exist, such as when needing to reach into the internals of a class you only have the wrapper of, or dealing with unusual containers inside your implementation classes (as explained above).
+```js
+const webidl2js = require("./wrappers/webidl2js-api.js");
+```
+
+The public API includes the functions and symbols for [indexed and named properties](#indexed-and-named-properties), [async iterables](#async-iterables), and [observable array attributes](#observable-array-attributes), as well as the four conversion functions below.
+
+Most code works entirely with wrappers or entirely with implementations. You might need these conversion functions when you only have a wrapper and need access to its implementation, or when handling custom containers as described in [Methods implementing IDL operations](#methods-implementing-idl-operations).
 
 ### `wrapperForImpl(impl)`
 
@@ -563,7 +566,7 @@ When the `[WebIDL2JSCallWithGlobal]` extended attribute is specified on static I
 
 ### `[WebIDL2JSHasReturnSteps]`
 
-This extended attribute can be applied to async iterable declarations. It declares that the implementation class will implement the `[idlUtils.asyncIteratorReturn]()` method.
+This extended attribute can be applied to async iterable declarations. It declares that the implementation class will implement the `[webidl2js.asyncIteratorReturn]()` method.
 
 This is necessary because we need to figure out at code-generation time whether to generate a `return()` method on the async iterator prototype. At that point, only the Web IDL is available, not the implementation class properties. So, we need a signal in the Web IDL itself.
 
@@ -571,6 +574,6 @@ This is necessary because we need to figure out at code-generation time whether 
 
 This extended attribute can be applied to named or indexed getters or setters. It says that whether the interface supports a given property name/index can be automatically derived by looking at the return value of its indexed getter/setter: whenever `value` is returned, the name/index is unsupported. Typically, `value` is either `_undefined` or `_null`.
 
-In practice, this means that the implementation class only needs to implement a single method (the named/indexed getter method), and doesn't need to implement the `[idlUtils.supportsPropertyName]()` or `[idlUtils.supportsPropertyIndex]()` method separately.
+In practice, this means that the implementation class only needs to implement a single method (the named/indexed getter method), and doesn't need to implement the `[webidl2js.supportsPropertyName]()` or `[webidl2js.supportsPropertyIndex]()` method separately.
 
 [webidl-conversions]: https://github.com/jsdom/webidl-conversions

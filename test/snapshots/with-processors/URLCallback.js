@@ -1,7 +1,7 @@
 "use strict";
 
-const conversions = require("webidl-conversions");
-const utils = require("./utils.js");
+const $conversions = require("webidl-conversions");
+const $webidl2js = require("./webidl2js-internals.js");
 
 const URL = require("./URL.js");
 
@@ -11,10 +11,10 @@ exports.convert = (globalObject, value, { context = "The provided value" } = {})
   }
 
   function invokeTheCallbackFunction(url, string) {
-    const thisArg = utils.tryWrapperForImpl(this);
+    const thisArg = $webidl2js.tryWrapperForImpl(this);
     let callResult;
 
-    url = utils.tryWrapperForImpl(url);
+    url = $webidl2js.tryWrapperForImpl(url);
 
     callResult = Reflect.apply(value, thisArg, [url, string]);
 
@@ -24,7 +24,7 @@ exports.convert = (globalObject, value, { context = "The provided value" } = {})
   }
 
   invokeTheCallbackFunction.construct = (url, string) => {
-    url = utils.tryWrapperForImpl(url);
+    url = $webidl2js.tryWrapperForImpl(url);
 
     let callResult = Reflect.construct(value, [url, string]);
 
@@ -33,7 +33,7 @@ exports.convert = (globalObject, value, { context = "The provided value" } = {})
     return callResult;
   };
 
-  invokeTheCallbackFunction[utils.wrapperSymbol] = value;
+  invokeTheCallbackFunction[$webidl2js.wrapperSymbol] = value;
   invokeTheCallbackFunction.objectReference = value;
 
   return invokeTheCallbackFunction;

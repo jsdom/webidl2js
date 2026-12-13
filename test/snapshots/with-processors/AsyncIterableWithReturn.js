@@ -1,20 +1,20 @@
 "use strict";
 
-const conversions = require("webidl-conversions");
-const utils = require("./utils.js");
+const $conversions = require("webidl-conversions");
+const $webidl2js = require("./webidl2js-internals.js");
 
 const Dictionary = require("./Dictionary.js");
 const $enumerablePrototypeMembers = ["values"];
-const newObjectInRealm = utils.newObjectInRealm;
-const ctorRegistrySymbol = utils.ctorRegistrySymbol;
+const newObjectInRealm = $webidl2js.newObjectInRealm;
+const ctorRegistrySymbol = $webidl2js.ctorRegistrySymbol;
 
 const interfaceName = "AsyncIterableWithReturn";
 
-const $interfaceDescriptor = utils.createInterfaceDescriptor();
+const $interfaceDescriptor = $webidl2js.createInterfaceDescriptor();
 exports.interfaceDescriptor = $interfaceDescriptor;
 
 function $requireImpl(wrapper, globalObject, context) {
-  return utils.requireImplForWrapper(
+  return $webidl2js.requireImplForWrapper(
     wrapper,
     $interfaceDescriptor,
     globalObject,
@@ -24,13 +24,13 @@ function $requireImpl(wrapper, globalObject, context) {
 }
 
 exports.is = (value) => {
-  return utils.implForWrapperWithInterface(value, $interfaceDescriptor) !== null;
+  return $webidl2js.implForWrapperWithInterface(value, $interfaceDescriptor) !== null;
 };
 exports.isImpl = (value) => {
-  return utils.isObject(value) && value instanceof Impl.implementation;
+  return $webidl2js.isObject(value) && value instanceof Impl.implementation;
 };
 exports.convert = (globalObject, value, { context = "The provided value" } = {}) => {
-  const impl = utils.implForWrapperWithInterface(value, $interfaceDescriptor);
+  const impl = $webidl2js.implForWrapperWithInterface(value, $interfaceDescriptor);
   if (impl !== null) {
     return impl;
   }
@@ -41,7 +41,7 @@ exports.createDefaultAsyncIterator = (globalObject, target, kind) => {
   const ctorRegistry = globalObject[ctorRegistrySymbol];
   const asyncIteratorPrototype = ctorRegistry["AsyncIterableWithReturn AsyncIterator"];
   const iterator = Object.create(asyncIteratorPrototype);
-  Object.defineProperty(iterator, utils.iterInternalSymbol, {
+  Object.defineProperty(iterator, $webidl2js.iterInternalSymbol, {
     value: { target, kind, ongoingPromise: null, isFinished: false },
     configurable: true,
   });
@@ -54,7 +54,7 @@ function makeWrapper(globalObject, newTarget) {
     proto = newTarget.prototype;
   }
 
-  if (!utils.isObject(proto)) {
+  if (!$webidl2js.isObject(proto)) {
     proto = globalObject[ctorRegistrySymbol]["AsyncIterableWithReturn"].prototype;
   }
 
@@ -68,7 +68,7 @@ exports.create = (globalObject, constructorArgs, privateData) => {
 
 exports.createImpl = (globalObject, constructorArgs, privateData) => {
   const wrapper = exports.create(globalObject, constructorArgs, privateData);
-  return utils.implForWrapper(wrapper);
+  return $webidl2js.implForWrapper(wrapper);
 };
 
 exports._internalSetup = (wrapper, globalObject) => {};
@@ -79,8 +79,8 @@ exports.setup = (wrapper, globalObject, constructorArgs = [], privateData = {}) 
   exports._internalSetup(wrapper, globalObject);
   const impl = new Impl.implementation(globalObject, constructorArgs, privateData);
 
-  utils.registerWrapper(wrapper, impl, $interfaceDescriptor);
-  impl[utils.wrapperSymbol] = wrapper;
+  $webidl2js.registerWrapper(wrapper, impl, $interfaceDescriptor);
+  impl[$webidl2js.wrapperSymbol] = wrapper;
   if (Impl.init) {
     Impl.init(impl);
   }
@@ -93,8 +93,8 @@ exports.new = (globalObject, newTarget) => {
   exports._internalSetup(wrapper, globalObject);
   const impl = Object.create(Impl.implementation.prototype);
 
-  utils.registerWrapper(wrapper, impl, $interfaceDescriptor);
-  impl[utils.wrapperSymbol] = wrapper;
+  $webidl2js.registerWrapper(wrapper, impl, $interfaceDescriptor);
+  impl[$webidl2js.wrapperSymbol] = wrapper;
   if (Impl.init) {
     Impl.init(impl);
   }
@@ -108,7 +108,7 @@ exports.install = (globalObject, globalNames) => {
     return;
   }
 
-  const ctorRegistry = utils.initCtorRegistry(globalObject);
+  const ctorRegistry = $webidl2js.initCtorRegistry(globalObject);
   class AsyncIterableWithReturn {
     constructor() {
       throw new globalObject.TypeError("Illegal constructor");
@@ -124,13 +124,13 @@ exports.install = (globalObject, globalNames) => {
       });
 
       const asyncIterator = exports.createDefaultAsyncIterator(globalObject, $impl, "value");
-      if ($impl[utils.asyncIteratorInit]) {
-        $impl[utils.asyncIteratorInit](asyncIterator, args);
+      if ($impl[$webidl2js.asyncIteratorInit]) {
+        $impl[$webidl2js.asyncIteratorInit](asyncIterator, args);
       }
       return asyncIterator;
     }
   }
-  utils.makeEnumerable(AsyncIterableWithReturn.prototype, $enumerablePrototypeMembers);
+  $webidl2js.makeEnumerable(AsyncIterableWithReturn.prototype, $enumerablePrototypeMembers);
   Object.defineProperties(AsyncIterableWithReturn.prototype, {
     [Symbol.toStringTag]: { value: "AsyncIterableWithReturn", configurable: true },
     [Symbol.asyncIterator]: {
@@ -150,9 +150,9 @@ exports.install = (globalObject, globalNames) => {
       },
     },
   );
-  utils.define(ctorRegistry["AsyncIterableWithReturn AsyncIterator"], {
+  $webidl2js.define(ctorRegistry["AsyncIterableWithReturn AsyncIterator"], {
     next() {
-      const internal = this && this[utils.iterInternalSymbol];
+      const internal = this && this[$webidl2js.iterInternalSymbol];
       if (!internal) {
         return globalObject.Promise.reject(
           new globalObject.TypeError(
@@ -168,16 +168,16 @@ exports.install = (globalObject, globalNames) => {
           );
         }
 
-        const nextPromise = internal.target[utils.asyncIteratorNext](this);
+        const nextPromise = internal.target[$webidl2js.asyncIteratorNext](this);
         return nextPromise.then(
           (next) => {
             internal.ongoingPromise = null;
-            if (next === utils.asyncIteratorEOI) {
+            if (next === $webidl2js.asyncIteratorEOI) {
               internal.isFinished = true;
               return newObjectInRealm(globalObject, { value: undefined, done: true });
             }
             return newObjectInRealm(globalObject, {
-              value: utils.tryWrapperForImpl(next),
+              value: $webidl2js.tryWrapperForImpl(next),
               done: false,
             });
           },
@@ -196,7 +196,7 @@ exports.install = (globalObject, globalNames) => {
     },
 
     return(value) {
-      const internal = this && this[utils.iterInternalSymbol];
+      const internal = this && this[$webidl2js.iterInternalSymbol];
       if (!internal) {
         return globalObject.Promise.reject(
           new globalObject.TypeError(
@@ -213,7 +213,7 @@ exports.install = (globalObject, globalNames) => {
         }
         internal.isFinished = true;
 
-        return internal.target[utils.asyncIteratorReturn](this, value);
+        return internal.target[$webidl2js.asyncIteratorReturn](this, value);
       };
 
       internal.ongoingPromise = internal.ongoingPromise

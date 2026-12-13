@@ -1,7 +1,7 @@
 "use strict";
 
-const conversions = require("webidl-conversions");
-const utils = require("./utils.js");
+const $conversions = require("webidl-conversions");
+const $webidl2js = require("./webidl2js-internals.js");
 
 const CEReactions = require("../CEReactions.js");
 
@@ -15,7 +15,7 @@ exports.install = (globalObject, globalNames) => {
 
   const namespaceObject = Object.create(globalObject.Object.prototype);
 
-  utils.define(namespaceObject, {
+  $webidl2js.define(namespaceObject, {
     configure(value) {
       if (arguments.length < 1) {
         throw new globalObject.TypeError(
@@ -25,7 +25,7 @@ exports.install = (globalObject, globalNames) => {
       const args = [];
       {
         let curArg = arguments[0];
-        curArg = conversions["DOMString"](curArg, {
+        curArg = $conversions["DOMString"](curArg, {
           context: `Failed to execute 'configure' on 'Namespace': parameter 1`,
           globals: globalObject,
         });
@@ -50,7 +50,7 @@ exports.install = (globalObject, globalNames) => {
         if (typeof curArg === "number") {
           {
             let curArg = arguments[0];
-            curArg = conversions["unsigned long"](curArg, {
+            curArg = $conversions["unsigned long"](curArg, {
               context: `Failed to execute 'overloaded' on 'Namespace': parameter 1`,
               globals: globalObject,
             });
@@ -59,7 +59,7 @@ exports.install = (globalObject, globalNames) => {
         } else {
           {
             let curArg = arguments[0];
-            curArg = conversions["DOMString"](curArg, {
+            curArg = $conversions["DOMString"](curArg, {
               context: `Failed to execute 'overloaded' on 'Namespace': parameter 1`,
               globals: globalObject,
             });
@@ -70,14 +70,14 @@ exports.install = (globalObject, globalNames) => {
       return Impl.implementation.overloaded(...args);
     },
     createStatic() {
-      return utils.tryWrapperForImpl(Impl.implementation.createStatic(globalObject));
+      return $webidl2js.tryWrapperForImpl(Impl.implementation.createStatic(globalObject));
     },
     get version() {
       return Impl.implementation["version"];
     },
     get staticObject() {
-      return utils.getSameObject(namespaceObject, "staticObject", () => {
-        return utils.tryWrapperForImpl(Impl.implementation["staticObject"]);
+      return $webidl2js.getSameObject(namespaceObject, "staticObject", () => {
+        return $webidl2js.tryWrapperForImpl(Impl.implementation["staticObject"]);
       });
     },
   });

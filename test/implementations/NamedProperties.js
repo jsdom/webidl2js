@@ -1,6 +1,6 @@
 "use strict";
 
-const utils = require("../output/utils.js");
+const webidl2js = require("../output/webidl2js-api.js");
 
 exports.implementation = class NamedPropertiesImpl {
   constructor() {
@@ -13,7 +13,7 @@ exports.implementation = class NamedPropertiesImpl {
     return this.entries.size;
   }
 
-  [utils.supportsPropertyName](name) {
+  [webidl2js.supportsPropertyName](name) {
     this.supportsCalls.push(name);
     return this.entries.has(name);
   }

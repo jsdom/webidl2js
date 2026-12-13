@@ -1,6 +1,6 @@
 "use strict";
 
-const utils = require("../output/utils.js");
+const webidl2js = require("../output/webidl2js-api.js");
 
 exports.implementation = class ObservableArraysImpl {
   constructor() {
@@ -13,21 +13,21 @@ exports.implementation = class ObservableArraysImpl {
     this.events = [];
   }
 
-  [utils.observableArraySet("names")](value, index) {
+  [webidl2js.observableArraySet("names")](value, index) {
     this.events.push(["set", value, index, [...this.names]]);
     this.onSet?.(value, index);
   }
 
-  [utils.observableArrayDelete("names")](value, index) {
+  [webidl2js.observableArrayDelete("names")](value, index) {
     this.events.push(["delete", value, index, [...this.names]]);
     this.onDelete?.(value, index);
   }
 
-  [utils.observableArraySet("employees")](value, index) {
+  [webidl2js.observableArraySet("employees")](value, index) {
     this.events.push(["employee set", value, index]);
   }
 
-  [utils.observableArrayDelete("employees")](value, index) {
+  [webidl2js.observableArrayDelete("employees")](value, index) {
     this.events.push(["employee delete", value, index]);
   }
 };
