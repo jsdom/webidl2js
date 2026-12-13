@@ -4,6 +4,7 @@ const conversions = require("webidl-conversions");
 const utils = require("./utils.js");
 
 const Dictionary = require("./Dictionary.js");
+const $enumerablePrototypeMembers = ["values"];
 const newObjectInRealm = utils.newObjectInRealm;
 const ctorRegistrySymbol = utils.ctorRegistrySymbol;
 
@@ -129,8 +130,8 @@ exports.install = (globalObject, globalNames) => {
       return asyncIterator;
     }
   }
+  utils.makeEnumerable(AsyncIterableWithReturn.prototype, $enumerablePrototypeMembers);
   Object.defineProperties(AsyncIterableWithReturn.prototype, {
-    values: { enumerable: true },
     [Symbol.toStringTag]: { value: "AsyncIterableWithReturn", configurable: true },
     [Symbol.asyncIterator]: {
       value: AsyncIterableWithReturn.prototype.values,

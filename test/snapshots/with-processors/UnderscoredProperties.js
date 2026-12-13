@@ -3,6 +3,8 @@
 const conversions = require("webidl-conversions");
 const utils = require("./utils.js");
 
+const $enumerablePrototypeMembers = ["operation", "attribute"];
+const $enumerableStaticMembers = ["static"];
 const ctorRegistrySymbol = utils.ctorRegistrySymbol;
 
 const interfaceName = "UnderscoredProperties";
@@ -166,16 +168,13 @@ exports.install = (globalObject, globalNames) => {
       return Impl.implementation.static(...args);
     }
   }
+  utils.makeEnumerable(UnderscoredProperties.prototype, $enumerablePrototypeMembers);
   Object.defineProperties(UnderscoredProperties.prototype, {
-    operation: { enumerable: true },
-    attribute: { enumerable: true },
     [Symbol.toStringTag]: { value: "UnderscoredProperties", configurable: true },
     const: { value: 42, enumerable: true },
   });
-  Object.defineProperties(UnderscoredProperties, {
-    static: { enumerable: true },
-    const: { value: 42, enumerable: true },
-  });
+  utils.makeEnumerable(UnderscoredProperties, $enumerableStaticMembers);
+  Object.defineProperties(UnderscoredProperties, { const: { value: 42, enumerable: true } });
   ctorRegistry[interfaceName] = UnderscoredProperties;
 
   Object.defineProperty(globalObject, interfaceName, {

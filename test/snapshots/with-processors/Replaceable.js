@@ -3,6 +3,7 @@
 const conversions = require("webidl-conversions");
 const utils = require("./utils.js");
 
+const $enumerablePrototypeMembers = ["replaceable"];
 const ctorRegistrySymbol = utils.ctorRegistrySymbol;
 
 const interfaceName = "Replaceable";
@@ -117,8 +118,8 @@ exports.install = (globalObject, globalNames) => {
       });
     }
   }
+  utils.makeEnumerable(Replaceable.prototype, $enumerablePrototypeMembers);
   Object.defineProperties(Replaceable.prototype, {
-    replaceable: { enumerable: true },
     [Symbol.toStringTag]: { value: "Replaceable", configurable: true },
   });
   ctorRegistry[interfaceName] = Replaceable;

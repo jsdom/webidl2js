@@ -3,6 +3,7 @@
 const conversions = require("webidl-conversions");
 const utils = require("./utils.js");
 
+const $enumerablePrototypeMembers = ["namedItem"];
 const ctorRegistrySymbol = utils.ctorRegistrySymbol;
 const HTMLCollection = require("./HTMLCollection.js");
 
@@ -142,8 +143,8 @@ exports.install = (globalObject, globalNames) => {
       return utils.tryWrapperForImpl($impl.namedItem(...args));
     }
   }
+  utils.makeEnumerable(HTMLFormControlsCollection.prototype, $enumerablePrototypeMembers);
   Object.defineProperties(HTMLFormControlsCollection.prototype, {
-    namedItem: { enumerable: true },
     [Symbol.toStringTag]: { value: "HTMLFormControlsCollection", configurable: true },
     [Symbol.iterator]: {
       value: globalObject.Array.prototype[Symbol.iterator],

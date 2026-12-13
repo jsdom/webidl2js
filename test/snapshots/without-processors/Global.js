@@ -3,6 +3,7 @@
 const conversions = require("webidl-conversions");
 const utils = require("./utils.js");
 
+const $enumerableStaticMembers = ["staticOp", "staticAttr"];
 const ctorRegistrySymbol = utils.ctorRegistrySymbol;
 
 const interfaceName = "Global";
@@ -184,10 +185,7 @@ exports.install = (globalObject, globalNames) => {
   Object.defineProperties(Global.prototype, {
     [Symbol.toStringTag]: { value: "Global", configurable: true },
   });
-  Object.defineProperties(Global, {
-    staticOp: { enumerable: true },
-    staticAttr: { enumerable: true },
-  });
+  utils.makeEnumerable(Global, $enumerableStaticMembers);
   ctorRegistry[interfaceName] = Global;
 
   Object.defineProperty(globalObject, interfaceName, {

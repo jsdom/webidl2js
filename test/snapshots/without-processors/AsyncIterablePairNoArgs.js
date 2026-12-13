@@ -3,6 +3,7 @@
 const conversions = require("webidl-conversions");
 const utils = require("./utils.js");
 
+const $enumerablePrototypeMembers = ["keys", "values", "entries"];
 const newObjectInRealm = utils.newObjectInRealm;
 const ctorRegistrySymbol = utils.ctorRegistrySymbol;
 
@@ -148,10 +149,8 @@ exports.install = (globalObject, globalNames) => {
       return asyncIterator;
     }
   }
+  utils.makeEnumerable(AsyncIterablePairNoArgs.prototype, $enumerablePrototypeMembers);
   Object.defineProperties(AsyncIterablePairNoArgs.prototype, {
-    keys: { enumerable: true },
-    values: { enumerable: true },
-    entries: { enumerable: true },
     [Symbol.toStringTag]: { value: "AsyncIterablePairNoArgs", configurable: true },
     [Symbol.asyncIterator]: {
       value: AsyncIterablePairNoArgs.prototype.entries,

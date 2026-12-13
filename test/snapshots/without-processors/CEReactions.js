@@ -3,6 +3,7 @@
 const conversions = require("webidl-conversions");
 const utils = require("./utils.js");
 
+const $enumerablePrototypeMembers = ["method", "promiseOperation", "attr", "promiseAttribute"];
 const ctorRegistrySymbol = utils.ctorRegistrySymbol;
 
 const interfaceName = "CEReactions";
@@ -157,11 +158,8 @@ exports.install = (globalObject, globalNames) => {
       }
     }
   }
+  utils.makeEnumerable(CEReactions.prototype, $enumerablePrototypeMembers);
   Object.defineProperties(CEReactions.prototype, {
-    method: { enumerable: true },
-    promiseOperation: { enumerable: true },
-    attr: { enumerable: true },
-    promiseAttribute: { enumerable: true },
     [Symbol.toStringTag]: { value: "CEReactions", configurable: true },
   });
   ctorRegistry[interfaceName] = CEReactions;

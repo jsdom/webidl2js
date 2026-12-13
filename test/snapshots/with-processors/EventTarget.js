@@ -4,6 +4,7 @@ const conversions = require("webidl-conversions");
 const utils = require("./utils.js");
 
 const EventListener = require("./EventListener.js");
+const $enumerablePrototypeMembers = ["addEventListener"];
 const ctorRegistrySymbol = utils.ctorRegistrySymbol;
 
 const interfaceName = "EventTarget";
@@ -131,8 +132,8 @@ exports.install = (globalObject, globalNames) => {
       return $impl.addEventListener(...args);
     }
   }
+  utils.makeEnumerable(EventTarget.prototype, $enumerablePrototypeMembers);
   Object.defineProperties(EventTarget.prototype, {
-    addEventListener: { enumerable: true },
     [Symbol.toStringTag]: { value: "EventTarget", configurable: true },
   });
   ctorRegistry[interfaceName] = EventTarget;

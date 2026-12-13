@@ -3,6 +3,12 @@
 const conversions = require("webidl-conversions");
 const utils = require("./utils.js");
 
+const $enumerablePrototypeMembers = [
+  "createDocumentType",
+  "createDocument",
+  "createHTMLDocument",
+  "hasFeature",
+];
 const ctorRegistrySymbol = utils.ctorRegistrySymbol;
 
 const interfaceName = "DOMImplementation";
@@ -201,11 +207,8 @@ exports.install = (globalObject, globalNames) => {
       return $impl.hasFeature();
     }
   }
+  utils.makeEnumerable(DOMImplementation.prototype, $enumerablePrototypeMembers);
   Object.defineProperties(DOMImplementation.prototype, {
-    createDocumentType: { enumerable: true },
-    createDocument: { enumerable: true },
-    createHTMLDocument: { enumerable: true },
-    hasFeature: { enumerable: true },
     [Symbol.toStringTag]: { value: "DOMImplementation", configurable: true },
   });
   ctorRegistry[interfaceName] = DOMImplementation;

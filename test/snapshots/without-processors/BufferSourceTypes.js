@@ -3,6 +3,27 @@
 const conversions = require("webidl-conversions");
 const utils = require("./utils.js");
 
+const $enumerablePrototypeMembers = [
+  "bs",
+  "ab",
+  "sab",
+  "abv",
+  "u8a",
+  "abUnion",
+  "sabUnion",
+  "u8aUnion",
+  "asbs",
+  "abvAllowShared",
+  "u8aAllowShared",
+  "bsAllowResizable",
+  "abAllowResizable",
+  "sabAllowResizable",
+  "abvAllowResizable",
+  "u8aAllowResizable",
+  "asbsAllowResizable",
+  "abvAllowResizableShared",
+  "u8aAllowResizableShared",
+];
 const ctorRegistrySymbol = utils.ctorRegistrySymbol;
 
 const interfaceName = "BufferSourceTypes";
@@ -577,26 +598,8 @@ exports.install = (globalObject, globalNames) => {
       return $impl.u8aAllowResizableShared(...args);
     }
   }
+  utils.makeEnumerable(BufferSourceTypes.prototype, $enumerablePrototypeMembers);
   Object.defineProperties(BufferSourceTypes.prototype, {
-    bs: { enumerable: true },
-    ab: { enumerable: true },
-    sab: { enumerable: true },
-    abv: { enumerable: true },
-    u8a: { enumerable: true },
-    abUnion: { enumerable: true },
-    sabUnion: { enumerable: true },
-    u8aUnion: { enumerable: true },
-    asbs: { enumerable: true },
-    abvAllowShared: { enumerable: true },
-    u8aAllowShared: { enumerable: true },
-    bsAllowResizable: { enumerable: true },
-    abAllowResizable: { enumerable: true },
-    sabAllowResizable: { enumerable: true },
-    abvAllowResizable: { enumerable: true },
-    u8aAllowResizable: { enumerable: true },
-    asbsAllowResizable: { enumerable: true },
-    abvAllowResizableShared: { enumerable: true },
-    u8aAllowResizableShared: { enumerable: true },
     [Symbol.toStringTag]: { value: "BufferSourceTypes", configurable: true },
   });
   ctorRegistry[interfaceName] = BufferSourceTypes;

@@ -3,6 +3,7 @@
 const conversions = require("webidl-conversions");
 const utils = require("./utils.js");
 
+const $enumerablePrototypeMembers = ["mixedInOp", "ifaceMixinOp", "mixedInAttr", "ifaceMixinAttr"];
 const ctorRegistrySymbol = utils.ctorRegistrySymbol;
 
 const interfaceName = "MixedIn";
@@ -142,11 +143,8 @@ exports.install = (globalObject, globalNames) => {
       $impl["ifaceMixinAttr"] = V;
     }
   }
+  utils.makeEnumerable(MixedIn.prototype, $enumerablePrototypeMembers);
   Object.defineProperties(MixedIn.prototype, {
-    mixedInOp: { enumerable: true },
-    ifaceMixinOp: { enumerable: true },
-    mixedInAttr: { enumerable: true },
-    ifaceMixinAttr: { enumerable: true },
     [Symbol.toStringTag]: { value: "MixedIn", configurable: true },
     mixedInConst: { value: 43, enumerable: true },
     ifaceMixinConst: { value: 42, enumerable: true },

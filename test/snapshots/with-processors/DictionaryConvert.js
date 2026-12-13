@@ -4,6 +4,7 @@ const conversions = require("webidl-conversions");
 const utils = require("./utils.js");
 
 const Dictionary = require("./Dictionary.js");
+const $enumerablePrototypeMembers = ["op"];
 const ctorRegistrySymbol = utils.ctorRegistrySymbol;
 
 const interfaceName = "DictionaryConvert";
@@ -124,8 +125,8 @@ exports.install = (globalObject, globalNames) => {
       return $impl.op(...args);
     }
   }
+  utils.makeEnumerable(DictionaryConvert.prototype, $enumerablePrototypeMembers);
   Object.defineProperties(DictionaryConvert.prototype, {
-    op: { enumerable: true },
     [Symbol.toStringTag]: { value: "DictionaryConvert", configurable: true },
   });
   ctorRegistry[interfaceName] = DictionaryConvert;

@@ -7,6 +7,18 @@ const URL = require("./URL.js");
 const URLSearchParams = require("./URLSearchParams.js");
 const Function = require("./Function.js");
 const RequestDestination = require("./RequestDestination.js");
+const $enumerablePrototypeMembers = [
+  "optionalValue",
+  "nullableValue",
+  "selfValue",
+  "unionValue",
+  "bufferValue",
+  "callbackValue",
+  "iterableValue",
+  "objectValue",
+  "numericFallbackValue",
+  "enumerationValue",
+];
 const ctorRegistrySymbol = utils.ctorRegistrySymbol;
 
 const interfaceName = "OverloadTypes";
@@ -516,17 +528,8 @@ exports.install = (globalObject, globalNames) => {
       return $impl.enumerationValue(...args);
     }
   }
+  utils.makeEnumerable(OverloadTypes.prototype, $enumerablePrototypeMembers);
   Object.defineProperties(OverloadTypes.prototype, {
-    optionalValue: { enumerable: true },
-    nullableValue: { enumerable: true },
-    selfValue: { enumerable: true },
-    unionValue: { enumerable: true },
-    bufferValue: { enumerable: true },
-    callbackValue: { enumerable: true },
-    iterableValue: { enumerable: true },
-    objectValue: { enumerable: true },
-    numericFallbackValue: { enumerable: true },
-    enumerationValue: { enumerable: true },
     [Symbol.toStringTag]: { value: "OverloadTypes", configurable: true },
   });
   ctorRegistry[interfaceName] = OverloadTypes;

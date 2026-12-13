@@ -3,6 +3,7 @@
 const conversions = require("webidl-conversions");
 const utils = require("./utils.js");
 
+const $enumerablePrototypeMembers = ["def", "abc"];
 const ctorRegistrySymbol = utils.ctorRegistrySymbol;
 
 const interfaceName = "LegacyNoInterfaceObject";
@@ -122,9 +123,8 @@ exports.install = (globalObject, globalNames) => {
     }
   }
   delete LegacyNoInterfaceObject.constructor;
+  utils.makeEnumerable(LegacyNoInterfaceObject.prototype, $enumerablePrototypeMembers);
   Object.defineProperties(LegacyNoInterfaceObject.prototype, {
-    def: { enumerable: true },
-    abc: { enumerable: true },
     [Symbol.toStringTag]: { value: "LegacyNoInterfaceObject", configurable: true },
   });
   ctorRegistry[interfaceName] = LegacyNoInterfaceObject;

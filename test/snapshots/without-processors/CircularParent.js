@@ -4,6 +4,7 @@ const conversions = require("webidl-conversions");
 const utils = require("./utils.js");
 
 const CircularChild = require("./CircularChild.js");
+const $enumerablePrototypeMembers = ["accept"];
 const ctorRegistrySymbol = utils.ctorRegistrySymbol;
 
 const interfaceName = "CircularParent";
@@ -119,8 +120,8 @@ exports.install = (globalObject, globalNames) => {
       return $impl.accept(...args);
     }
   }
+  utils.makeEnumerable(CircularParent.prototype, $enumerablePrototypeMembers);
   Object.defineProperties(CircularParent.prototype, {
-    accept: { enumerable: true },
     [Symbol.toStringTag]: { value: "CircularParent", configurable: true },
   });
   ctorRegistry[interfaceName] = CircularParent;

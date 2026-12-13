@@ -3,6 +3,27 @@
 const conversions = require("webidl-conversions");
 const utils = require("./utils.js");
 
+const $enumerablePrototypeMembers = [
+  "toJSON",
+  "text",
+  "enumValue",
+  "inherited",
+  "interfaceUnion",
+  "sequenceValue",
+  "frozenEnums",
+  "recordValue",
+  "dictionaryValue",
+  "recursiveDictionary",
+  "nonJSONInterface",
+  "nonJSONStatic",
+  "nonJSONDictionary",
+  "nonJSONRecursiveDictionary",
+  "nonJSONSequence",
+  "nonJSONFrozenArray",
+  "nonJSONRecord",
+  "nonJSONCallbackInterface",
+  "buffer",
+];
 const ctorRegistrySymbol = utils.ctorRegistrySymbol;
 
 const interfaceName = "DefaultToJSONTypes";
@@ -213,26 +234,8 @@ exports.install = (globalObject, globalNames) => {
       return $impl["buffer"];
     }
   }
+  utils.makeEnumerable(DefaultToJSONTypes.prototype, $enumerablePrototypeMembers);
   Object.defineProperties(DefaultToJSONTypes.prototype, {
-    toJSON: { enumerable: true },
-    text: { enumerable: true },
-    enumValue: { enumerable: true },
-    inherited: { enumerable: true },
-    interfaceUnion: { enumerable: true },
-    sequenceValue: { enumerable: true },
-    frozenEnums: { enumerable: true },
-    recordValue: { enumerable: true },
-    dictionaryValue: { enumerable: true },
-    recursiveDictionary: { enumerable: true },
-    nonJSONInterface: { enumerable: true },
-    nonJSONStatic: { enumerable: true },
-    nonJSONDictionary: { enumerable: true },
-    nonJSONRecursiveDictionary: { enumerable: true },
-    nonJSONSequence: { enumerable: true },
-    nonJSONFrozenArray: { enumerable: true },
-    nonJSONRecord: { enumerable: true },
-    nonJSONCallbackInterface: { enumerable: true },
-    buffer: { enumerable: true },
     [Symbol.toStringTag]: { value: "DefaultToJSONTypes", configurable: true },
   });
   ctorRegistry[interfaceName] = DefaultToJSONTypes;
