@@ -3,9 +3,7 @@
 const webidl2js = require("../output/webidl2js-api.js");
 
 exports.implementation = class BrandCheckImpl {
-  constructor() {
-    this.value = "initial";
-  }
+  value = "initial";
 
   parentMethod() {
     return `parent:${this.value}`;
