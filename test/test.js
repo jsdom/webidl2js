@@ -134,7 +134,7 @@ describe("generation", () => {
       fs.writeFileSync(idlPath, declaration);
 
       const transformer = new Transformer().addSource(idlPath, implsDir);
-      await assert.rejects(transformer.generate(directory), /reserved by webidl2js/u);
+      await assert.rejects(transformer.generate(directory), /reserved by webidl2js/v);
       assert.deepEqual(fs.readdirSync(directory), ["input.webidl"]);
     });
   }
@@ -420,7 +420,7 @@ describe("generation", () => {
           fs.writeFileSync(idlPath, declaration);
           const transformer = new Transformer();
           transformer.addSource(idlPath, implsDir);
-          await assert.rejects(transformer.generate(directory), /\[Default\]/u);
+          await assert.rejects(transformer.generate(directory), /\[Default\]/v);
         });
       }
     });
@@ -889,7 +889,7 @@ describe("generation", () => {
             );
             const transformer = new Transformer();
             transformer.addSource(idlPath, implsDir);
-            await assert.rejects(transformer.generate(directory), /ObservableArray/u);
+            await assert.rejects(transformer.generate(directory), /ObservableArray/v);
           } finally {
             fs.rmSync(directory, { recursive: true });
           }
@@ -910,7 +910,7 @@ describe("generation", () => {
             fs.writeFileSync(idlPath, declaration);
             const transformer = new Transformer();
             transformer.addSource(idlPath, implsDir);
-            await assert.rejects(transformer.generate(directory), /ObservableArray/u);
+            await assert.rejects(transformer.generate(directory), /ObservableArray/v);
           } finally {
             fs.rmSync(directory, { recursive: true });
           }
@@ -1272,7 +1272,7 @@ describe("generation", () => {
         assert.equal(item.call(second.wrapper, 1), "second");
 
         for (const receiver of [null, {}, Object.create(second.wrapper)]) {
-          assert.throws(() => item.call(receiver, 0), /not a valid instance of HTMLCollection/u);
+          assert.throws(() => item.call(receiver, 0), /not a valid instance of HTMLCollection/v);
         }
       });
 
@@ -1807,7 +1807,7 @@ describe("generation", () => {
         processReflect(idl, implObj) {
           const reflectAttr = idl.extAttrs.find((attr) => attr.name === "Reflect");
           const attrName =
-            (reflectAttr && reflectAttr.rhs && reflectAttr.rhs.value.replace(/_/gu, "-")) ||
+            (reflectAttr && reflectAttr.rhs && reflectAttr.rhs.value.replace(/_/gv, "-")) ||
             idl.name.toLowerCase();
           if (idl.idlType.idlType === "USVString") {
             const reflectURL = idl.extAttrs.find((attr) => attr.name === "ReflectURL");
