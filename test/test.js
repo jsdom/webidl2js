@@ -11,8 +11,8 @@ const idlConversions = require("webidl-conversions");
 
 snapshot.setDefaultSnapshotSerializers([(value) => value]);
 const Transformer = require("..");
-const Types = require("../lib/types");
-const reflector = require("./reflector");
+const Types = require("../lib/types.js");
+const reflector = require("./reflector.js");
 
 const rootDir = path.resolve(__dirname, "..");
 const casesDir = path.resolve(__dirname, "cases");
