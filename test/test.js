@@ -110,6 +110,25 @@ describe("generation", () => {
     });
   }
 
+  test("addImport preserves package subpaths and extensionless relative paths", async (t) => {
+    const directory = fs.mkdtempSync(path.join(outputDir, "imports-"));
+    t.after(() => fs.rmSync(directory, { recursive: true }));
+
+    const transformer = new Transformer({
+      processHTMLConstructor() {
+        const constructor = this.addImport("custom-elements/constructor", "HTMLConstructor");
+        const registry = this.addImport("../registry");
+        return `return ${constructor}(${registry});`;
+      },
+    });
+    transformer.addSource(path.join(casesDir, "HTMLConstructor.webidl"), implsDir);
+    await transformer.generate(directory);
+
+    const output = fs.readFileSync(path.join(directory, "HTMLConstructor.js"), "utf8");
+    assert(output.includes('require("custom-elements/constructor").HTMLConstructor'));
+    assert(output.includes('require("../registry")'));
+  });
+
   test("generated imports do not conflict with IDL type or argument names", async (t) => {
     const directory = fs.mkdtempSync(path.join(outputDir, "names-"));
     t.after(() => fs.rmSync(directory, { recursive: true }));
@@ -1786,7 +1805,7 @@ describe("generation", () => {
     before(() => {
       const transformer = new Transformer({
         processCEReactions(code) {
-          const ceReactions = this.addImport("../CEReactions");
+          const ceReactions = this.addImport("../CEReactions.js");
 
           return `
             ${ceReactions}.preSteps(globalObject);
@@ -1798,7 +1817,7 @@ describe("generation", () => {
           `;
         },
         processHTMLConstructor() {
-          const htmlConstructor = this.addImport("../HTMLConstructor", "HTMLConstructor");
+          const htmlConstructor = this.addImport("../HTMLConstructor.js", "HTMLConstructor");
 
           return `
             return ${htmlConstructor}(globalObject, interfaceName);

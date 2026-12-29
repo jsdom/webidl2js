@@ -3,7 +3,7 @@
 const $conversions = require("webidl-conversions");
 const $webidl2js = require("./webidl2js-internals.js");
 
-const CEReactions = require("../CEReactions.js");
+const CEReactions_js = require("../CEReactions.js");
 const $enumerablePrototypeMembers = ["method", "promiseOperation", "attr", "promiseAttribute"];
 const ctorRegistrySymbol = $webidl2js.ctorRegistrySymbol;
 
@@ -122,22 +122,22 @@ exports.install = (globalObject, globalNames) => {
 
     method() {
       const $impl = $requireImpl(this ?? globalObject, globalObject, "method");
-      CEReactions.preSteps(globalObject);
+      CEReactions_js.preSteps(globalObject);
       try {
         return $impl.method();
       } finally {
-        CEReactions.postSteps(globalObject);
+        CEReactions_js.postSteps(globalObject);
       }
     }
 
     promiseOperation() {
       try {
         const $impl = $requireImpl(this ?? globalObject, globalObject, "promiseOperation");
-        CEReactions.preSteps(globalObject);
+        CEReactions_js.preSteps(globalObject);
         try {
           return $webidl2js.tryWrapperForImpl($impl.promiseOperation());
         } finally {
-          CEReactions.postSteps(globalObject);
+          CEReactions_js.postSteps(globalObject);
         }
       } catch (e) {
         return globalObject.Promise.reject(e);
@@ -147,11 +147,11 @@ exports.install = (globalObject, globalNames) => {
     get attr() {
       const $impl = $requireImpl(this ?? globalObject, globalObject, "get attr");
 
-      CEReactions.preSteps(globalObject);
+      CEReactions_js.preSteps(globalObject);
       try {
         return $impl["attr"];
       } finally {
-        CEReactions.postSteps(globalObject);
+        CEReactions_js.postSteps(globalObject);
       }
     }
 
@@ -163,11 +163,11 @@ exports.install = (globalObject, globalNames) => {
         globals: globalObject,
       });
 
-      CEReactions.preSteps(globalObject);
+      CEReactions_js.preSteps(globalObject);
       try {
         $impl["attr"] = V;
       } finally {
-        CEReactions.postSteps(globalObject);
+        CEReactions_js.postSteps(globalObject);
       }
     }
 
@@ -175,11 +175,11 @@ exports.install = (globalObject, globalNames) => {
       try {
         const $impl = $requireImpl(this ?? globalObject, globalObject, "get promiseAttribute");
 
-        CEReactions.preSteps(globalObject);
+        CEReactions_js.preSteps(globalObject);
         try {
           return $webidl2js.tryWrapperForImpl($impl["promiseAttribute"]);
         } finally {
-          CEReactions.postSteps(globalObject);
+          CEReactions_js.postSteps(globalObject);
         }
       } catch (e) {
         return globalObject.Promise.reject(e);
@@ -307,7 +307,7 @@ class ProxyHandler {
           globals: globalObject,
         });
 
-        CEReactions.preSteps(globalObject);
+        CEReactions_js.preSteps(globalObject);
         try {
           const creating = !impl[$webidl2js.supportsPropertyName](P);
           if (creating) {
@@ -316,7 +316,7 @@ class ProxyHandler {
             impl[$webidl2js.namedSetExisting](P, namedValue);
           }
         } finally {
-          CEReactions.postSteps(globalObject);
+          CEReactions_js.postSteps(globalObject);
         }
 
         return true;
@@ -349,7 +349,7 @@ class ProxyHandler {
         globals: globalObject,
       });
 
-      CEReactions.preSteps(globalObject);
+      CEReactions_js.preSteps(globalObject);
       try {
         const creating = !impl[$webidl2js.supportsPropertyName](P);
         if (creating) {
@@ -358,7 +358,7 @@ class ProxyHandler {
           impl[$webidl2js.namedSetExisting](P, namedValue);
         }
       } finally {
-        CEReactions.postSteps(globalObject);
+        CEReactions_js.postSteps(globalObject);
       }
 
       return true;
@@ -375,12 +375,12 @@ class ProxyHandler {
     const globalObject = this._globalObject;
 
     if (impl[$webidl2js.supportsPropertyName](P) && !(P in target)) {
-      CEReactions.preSteps(globalObject);
+      CEReactions_js.preSteps(globalObject);
       try {
         impl[$webidl2js.namedDelete](P);
         return true;
       } finally {
-        CEReactions.postSteps(globalObject);
+        CEReactions_js.postSteps(globalObject);
       }
     }
 

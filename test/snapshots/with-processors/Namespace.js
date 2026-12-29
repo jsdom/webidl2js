@@ -3,7 +3,7 @@
 const $conversions = require("webidl-conversions");
 const $webidl2js = require("./webidl2js-internals.js");
 
-const CEReactions = require("../CEReactions.js");
+const CEReactions_js = require("../CEReactions.js");
 
 const namespaceName = "Namespace";
 const exposed = new Set(["Window", "Worker"]);
@@ -31,11 +31,11 @@ exports.install = (globalObject, globalNames) => {
         });
         args.push(curArg);
       }
-      CEReactions.preSteps(globalObject);
+      CEReactions_js.preSteps(globalObject);
       try {
         return Impl.implementation.configure(...args);
       } finally {
-        CEReactions.postSteps(globalObject);
+        CEReactions_js.postSteps(globalObject);
       }
     },
     overloaded(value) {

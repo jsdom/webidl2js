@@ -137,7 +137,7 @@ If either hook is omitted, then the code will not be replaced, i.e. the default 
 
 Both hooks also have a utility method that is accessible via `this`:
 
-- `addImport(path, [importedIdentifier])` utility to require external modules from the generated interface. This method accepts 2 parameters: `path` the relative or absolute path from the generated interface file, and an optional `importedIdentifier` the identifier to import. This method returns the local identifier from the imported path.
+- `addImport(specifier, [importedIdentifier])` emits a `require()` call in the generated module and returns the local identifier for the module or the specified export. The specifier is passed to `require()` unchanged. Relative paths resolve from the generated file.
 
 The following variables are available in the scope of the replacement code:
 
@@ -154,8 +154,8 @@ const WebIDL2JS = require("webidl2js");
 const transformer = new WebIDL2JS({
   implSuffix: "-impl",
   processCEReactions(code) {
-    // Add `require("../ce-reactions")` to generated file.
-    const ceReactions = this.addImport("../ce-reactions");
+    // Add `require("../ce-reactions.js")` to generated file.
+    const ceReactions = this.addImport("../ce-reactions.js");
 
     return `
       ${ceReactions}.preSteps(globalObject);
@@ -167,8 +167,8 @@ const transformer = new WebIDL2JS({
     `;
   },
   processHTMLConstructor(/* code */) {
-    // Add `require("../HTMLConstructor").HTMLConstructor` to generated file.
-    const htmlConstructor = this.addImport("../HTMLConstructor", "HTMLConstructor");
+    // Add `require("../HTMLConstructor.js").HTMLConstructor` to generated file.
+    const htmlConstructor = this.addImport("../HTMLConstructor.js", "HTMLConstructor");
 
     return `
       return ${htmlConstructor}(globalObject, interfaceName);
@@ -199,7 +199,7 @@ The `processReflect` processor hook has the signature `(idl, implName) => ({ get
 
 The hook also has a utility method that is accessible via `this`:
 
-- `addImport(path, [importedIdentifier])` utility to require external modules from the generated interface. This method accepts 2 parameters: `path` the relative or absolute path from the generated interface file, and an optional `importedIdentifier` the identifier to import. This method returns the local identifier from the imported path.
+- `addImport(specifier, [importedIdentifier])` emits a `require()` call in the generated module and returns the local identifier for the module or the specified export. The specifier is passed to `require()` unchanged. Relative paths resolve from the generated file.
 
 The following variables are available in the scope of the replacement code:
 
