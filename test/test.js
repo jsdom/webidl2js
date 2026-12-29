@@ -1156,7 +1156,7 @@ describe("generation", () => {
 
         const calls = [];
         const thisArg = {};
-        wrapper.forEach(function (entry, key, receiver) {
+        wrapper.forEach(function visitEntry(entry, key, receiver) {
           assert.equal(this, thisArg);
           assert.equal(receiver, wrapper);
           calls.push([key, entry]);
