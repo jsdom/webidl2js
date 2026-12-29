@@ -3,7 +3,7 @@
 const $conversions = require("webidl-conversions");
 const $webidl2js = require("./webidl2js-internals.js");
 
-const HTMLConstructor_HTMLConstructor = require("../HTMLConstructor.js").HTMLConstructor;
+const HTMLConstructor_HTMLConstructor_js = require("../HTMLConstructor.js").HTMLConstructor;
 const ctorRegistrySymbol = $webidl2js.ctorRegistrySymbol;
 
 const interfaceName = "HTMLConstructor";
@@ -88,7 +88,7 @@ exports.install = (globalObject, globalNames) => {
   const ctorRegistry = $webidl2js.initCtorRegistry(globalObject);
   class HTMLConstructor {
     constructor() {
-      return HTMLConstructor_HTMLConstructor(globalObject, interfaceName);
+      return HTMLConstructor_HTMLConstructor_js(globalObject, interfaceName);
     }
   }
   Object.defineProperties(HTMLConstructor.prototype, {

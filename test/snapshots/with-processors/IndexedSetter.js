@@ -3,7 +3,7 @@
 const $conversions = require("webidl-conversions");
 const $webidl2js = require("./webidl2js-internals.js");
 
-const CEReactions = require("../CEReactions.js");
+const CEReactions_js = require("../CEReactions.js");
 const ctorRegistrySymbol = $webidl2js.ctorRegistrySymbol;
 
 const interfaceName = "IndexedSetter";
@@ -219,7 +219,7 @@ class ProxyHandler {
           clamp: true,
         });
 
-        CEReactions.preSteps(globalObject);
+        CEReactions_js.preSteps(globalObject);
         try {
           const creating = !impl[$webidl2js.supportsPropertyIndex](index);
           if (creating) {
@@ -228,7 +228,7 @@ class ProxyHandler {
             impl[$webidl2js.indexedSetExisting](index, indexedValue);
           }
         } finally {
-          CEReactions.postSteps(globalObject);
+          CEReactions_js.postSteps(globalObject);
         }
 
         return true;
@@ -278,7 +278,7 @@ class ProxyHandler {
         clamp: true,
       });
 
-      CEReactions.preSteps(globalObject);
+      CEReactions_js.preSteps(globalObject);
       try {
         const creating = !impl[$webidl2js.supportsPropertyIndex](index);
         if (creating) {
@@ -287,7 +287,7 @@ class ProxyHandler {
           impl[$webidl2js.indexedSetExisting](index, indexedValue);
         }
       } finally {
-        CEReactions.postSteps(globalObject);
+        CEReactions_js.postSteps(globalObject);
       }
 
       return true;
