@@ -1,9 +1,7 @@
 "use strict";
 
 exports.implementation = class BrandCheckGrandchildImpl {
-  constructor() {
-    this.value = "grandchild";
-  }
+  value = "grandchild";
 
   parentMethod() {
     return `parent:${this.value}`;

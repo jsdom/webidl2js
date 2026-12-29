@@ -1,9 +1,7 @@
 "use strict";
 
 exports.implementation = class BrandCheckSiblingImpl {
-  constructor() {
-    this.value = "sibling";
-  }
+  value = "sibling";
 
   parentMethod() {
     return `parent:${this.value}`;
