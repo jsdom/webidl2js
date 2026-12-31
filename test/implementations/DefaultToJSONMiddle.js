@@ -1,3 +1,5 @@
 "use strict";
 
-exports.implementation = class extends require("./DefaultToJSON.js").implementation {};
+const DefaultToJSONImpl = require("./DefaultToJSON.js").implementation;
+
+exports.implementation = class extends DefaultToJSONImpl {};
