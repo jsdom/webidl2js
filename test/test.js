@@ -12,24 +12,29 @@ const idlConversions = require("webidl-conversions");
 snapshot.setDefaultSnapshotSerializers([(value) => value]);
 const Transformer = require("..");
 const Types = require("../lib/types.js");
+const webidl2jsInternals = require("../lib/output/webidl2js-internals.js");
 const reflector = require("./reflector.js");
 
 const rootDir = path.resolve(__dirname, "..");
 const casesDir = path.resolve(__dirname, "cases");
 const implsDir = path.resolve(__dirname, "implementations");
+// TODO: Revisit writing generated modules to disk for tests once generation can run in memory.
+// https://github.com/jsdom/webidl2js/issues/160
 const outputDir = path.resolve(__dirname, "output");
 const snapshotsDir = path.resolve(__dirname, "snapshots");
 
 const idlFiles = fs.readdirSync(casesDir);
 
-function createLegacyPlatformObject(name, privateData, ancestors = []) {
-  const generated = require(path.resolve(outputDir, `${name}.js`));
-  const webidl2js = require(path.resolve(outputDir, "webidl2js-api.js"));
+async function createLegacyPlatformObject(name, privateData, ancestors = []) {
+  const generated = (await import(`./output/${name}.js`)).default;
+  const parents = await Promise.all(ancestors.map((parent) => import(`./output/${parent}.js`)));
+  const webidl2js = (await import("./output/webidl2js-api.js")).default;
   const context = vm.createContext();
   const globalObject = vm.runInContext("globalThis", context);
-  for (const interfaceName of [...ancestors, name]) {
-    require(path.resolve(outputDir, `${interfaceName}.js`)).install(globalObject, ["Window"]);
+  for (const parent of parents) {
+    parent.default.install(globalObject, ["Window"]);
   }
+  generated.install(globalObject, ["Window"]);
   const wrapper = generated.create(globalObject, [], privateData);
   return { globalObject, implementation: webidl2js.implForWrapper(wrapper), wrapper };
 }
@@ -80,12 +85,7 @@ describe("generation", () => {
         "$webidl2js",
       ]);
       function convert(value) {
-        return run(
-          value,
-          idlConversions,
-          globalThis,
-          require("../lib/output/webidl2js-internals.js"),
-        );
+        return run(value, idlConversions, globalThis, webidl2jsInternals);
       }
 
       assert.equal(convert({ toString: () => "none" }), "none");
@@ -140,7 +140,7 @@ describe("generation", () => {
     );
     await new Transformer().addSource(idlPath, implsDir).generate(directory);
 
-    const Options = require(path.join(directory, "Options.js"));
+    const Options = (await import(`./output/${path.basename(directory)}/Options.js`)).default;
     const { handler } = Options.convert(globalThis, { handler: (x, y) => x + y });
     assert.equal(handler(1, 2), 3);
   });
@@ -292,9 +292,10 @@ describe("generation", () => {
       });
     }
 
-    test("makes operations and attributes enumerable on the prototype and constructor", () => {
+    test("makes operations and attributes enumerable on the prototype and constructor", async () => {
       const globalObject = vm.runInNewContext("globalThis");
-      require(path.resolve(outputDir, "DefaultToJSON.js")).install(globalObject, ["Window"]);
+      const generated = (await import("./output/DefaultToJSON.js")).default;
+      generated.install(globalObject, ["Window"]);
       const { DefaultToJSON } = globalObject;
       const proto = DefaultToJSON.prototype;
 
@@ -304,8 +305,8 @@ describe("generation", () => {
       assert.equal(Object.getOwnPropertyDescriptor(proto, "constructor").enumerable, false);
     });
 
-    test("lenient-only interfaces ignore invalid receivers before converting setter values", () => {
-      const generated = require(path.resolve(outputDir, "LegacyLenientThisOnly.js"));
+    test("lenient-only interfaces ignore invalid receivers before converting setter values", async () => {
+      const generated = (await import("./output/LegacyLenientThisOnly.js")).default;
       const globalObject = vm.runInNewContext("globalThis");
       generated.install(globalObject, ["Window"]);
       const wrapper = generated.create(globalObject);
@@ -326,19 +327,23 @@ describe("generation", () => {
     });
 
     describe("default toJSON", () => {
-      let globalObject, wrapper, impl, webidl2js;
+      let globalObject, wrapper, impl, webidl2js, DefaultToJSON, DefaultToJSONMiddle;
       const baseKeys = ["x", "enabled", "label", "payload", "nested", "choice", "names"];
+
+      before(async () => {
+        webidl2js = (await import("./output/webidl2js-api.js")).default;
+        DefaultToJSON = (await import("./output/DefaultToJSON.js")).default;
+        DefaultToJSONMiddle = (await import("./output/DefaultToJSONMiddle.js")).default;
+      });
 
       function install() {
         const global = vm.runInNewContext("globalThis");
-        for (const name of ["DefaultToJSON", "DefaultToJSONMiddle"]) {
-          require(path.join(outputDir, `${name}.js`)).install(global, ["Window"]);
-        }
+        DefaultToJSON.install(global, ["Window"]);
+        DefaultToJSONMiddle.install(global, ["Window"]);
         return global;
       }
 
       beforeEach(() => {
-        webidl2js = require(path.join(outputDir, "webidl2js-api.js"));
         globalObject = install();
         wrapper = new globalObject.DefaultToJSON();
         impl = webidl2js.implForWrapper(wrapper);
@@ -447,9 +452,12 @@ describe("generation", () => {
     describe("observable arrays", () => {
       let generated, webidl2js, globalObject, wrapper, impl;
 
+      before(async () => {
+        generated = (await import("./output/ObservableArrays.js")).default;
+        webidl2js = (await import("./output/webidl2js-api.js")).default;
+      });
+
       beforeEach(() => {
-        generated = require(path.resolve(outputDir, "ObservableArrays.js"));
-        webidl2js = require(path.resolve(outputDir, "webidl2js-api.js"));
         globalObject = vm.runInNewContext("globalThis");
         generated.install(globalObject, ["Window"]);
         wrapper = new globalObject.ObservableArrays();
@@ -834,8 +842,8 @@ describe("generation", () => {
         assert.equal("0" in array, true);
       });
 
-      test("supports inherited and mixed-in attributes through every creation path", () => {
-        const child = require(path.resolve(outputDir, "ObservableArraysChild.js"));
+      test("supports inherited and mixed-in attributes through every creation path", async () => {
+        const child = (await import("./output/ObservableArraysChild.js")).default;
         child.install(globalObject, ["Window"]);
         for (const module of [generated, child]) {
           const createdImpl = module.new(globalObject);
@@ -954,12 +962,15 @@ describe("generation", () => {
         BrandCheckSibling.install(global, ["Window"]);
       }
 
+      before(async () => {
+        BrandCheck = (await import("./output/BrandCheck.js")).default;
+        BrandCheckParent = (await import("./output/BrandCheckParent.js")).default;
+        BrandCheckGrandchild = (await import("./output/BrandCheckGrandchild.js")).default;
+        BrandCheckSibling = (await import("./output/BrandCheckSibling.js")).default;
+        webidl2js = (await import("./output/webidl2js-api.js")).default;
+      });
+
       beforeEach(() => {
-        BrandCheck = require(path.resolve(outputDir, "BrandCheck.js"));
-        BrandCheckParent = require(path.resolve(outputDir, "BrandCheckParent.js"));
-        BrandCheckGrandchild = require(path.resolve(outputDir, "BrandCheckGrandchild.js"));
-        BrandCheckSibling = require(path.resolve(outputDir, "BrandCheckSibling.js"));
-        webidl2js = require(path.resolve(outputDir, "webidl2js-api.js"));
         globalObject = vm.runInNewContext("globalThis");
         install(globalObject);
         wrapper = new globalObject.BrandCheck();
@@ -1028,8 +1039,8 @@ describe("generation", () => {
         assert.equal(wrapper.value, "initial");
       });
 
-      test("rejects inherited or copied properties, transparent and revoked proxies, and primitives", () => {
-        const { wrapperSymbol } = require(path.resolve(outputDir, "webidl2js-internals.js"));
+      test("rejects inherited or copied properties, transparent and revoked proxies, and primitives", async () => {
+        const { wrapperSymbol } = (await import("./output/webidl2js-internals.js")).default;
         const revocable = Proxy.revocable(wrapper, {});
         revocable.revoke();
         const invalid = [
@@ -1147,24 +1158,25 @@ describe("generation", () => {
     }
 
     describe("iterators retain implementations", () => {
-      function createIterable(name, values) {
-        const generated = require(path.resolve(outputDir, `${name}.js`));
-        const webidl2js = require(path.resolve(outputDir, "webidl2js-api.js"));
+      async function createIterable(name, values) {
+        const generated = (await import(`./output/${name}.js`)).default;
+        const webidl2js = (await import("./output/webidl2js-api.js")).default;
         const globalObject = vm.runInNewContext("globalThis");
         generated.install(globalObject, ["Window"]);
         const wrapper = generated.create(globalObject, [], { values });
         return { globalObject, wrapper, impl: webidl2js.implForWrapper(wrapper), webidl2js };
       }
 
-      test("pair iterators and forEach() expose wrappers and observe mutations", () => {
-        const BrandCheck = require(path.resolve(outputDir, "BrandCheck.js"));
+      test("pair iterators and forEach() expose wrappers and observe mutations", async () => {
+        const BrandCheck = (await import("./output/BrandCheck.js")).default;
         const globalObject = vm.runInNewContext("globalThis");
-        require(path.resolve(outputDir, "BrandCheckParent.js")).install(globalObject, ["Window"]);
+        const BrandCheckParent = (await import("./output/BrandCheckParent.js")).default;
+        BrandCheckParent.install(globalObject, ["Window"]);
         BrandCheck.install(globalObject, ["Window"]);
         const value = new globalObject.BrandCheck();
-        const webidl2js = require(path.resolve(outputDir, "webidl2js-api.js"));
+        const webidl2js = (await import("./output/webidl2js-api.js")).default;
         const values = [["first", webidl2js.implForWrapper(value)]];
-        const { wrapper } = createIterable("BrandCheckIterable", values);
+        const { wrapper } = await createIterable("BrandCheckIterable", values);
         const iterator = wrapper.entries();
         assert.deepEqual(iterator.next().value, ["first", value]);
         values.push(["second", webidl2js.implForWrapper(value)]);
@@ -1191,8 +1203,8 @@ describe("generation", () => {
       });
 
       for (const name of ["BrandCheckIterable", "BrandCheckAsyncIterable"]) {
-        test(`${name} rejects invalid receivers`, () => {
-          const { globalObject, wrapper } = createIterable(name, []);
+        test(`${name} rejects invalid receivers`, async () => {
+          const { globalObject, wrapper } = await createIterable(name, []);
           const revocable = Proxy.revocable(wrapper, {});
           revocable.revoke();
           for (const receiver of [
@@ -1207,12 +1219,13 @@ describe("generation", () => {
       }
 
       test("async pair iterators convert arguments, wrap values, serialize next(), and run return steps", async () => {
-        const { wrapper, impl, webidl2js } = createIterable("BrandCheckAsyncIterable", [
+        const { wrapper, impl, webidl2js } = await createIterable("BrandCheckAsyncIterable", [
           ["skip", {}],
         ]);
-        const BrandCheck = require(path.resolve(outputDir, "BrandCheck.js"));
+        const BrandCheck = (await import("./output/BrandCheck.js")).default;
         const globalObject = vm.runInNewContext("globalThis");
-        require(path.resolve(outputDir, "BrandCheckParent.js")).install(globalObject, ["Window"]);
+        const BrandCheckParent = (await import("./output/BrandCheckParent.js")).default;
+        BrandCheckParent.install(globalObject, ["Window"]);
         BrandCheck.install(globalObject, ["Window"]);
         const value = new globalObject.BrandCheck();
         impl.values.push(
@@ -1246,7 +1259,7 @@ describe("generation", () => {
       });
 
       test("async value iterators unwrap their stored implementation and finish at end of iteration", async () => {
-        const { wrapper, impl } = createIterable("BrandCheckAsyncValueIterable", [
+        const { wrapper, impl } = await createIterable("BrandCheckAsyncValueIterable", [
           "first",
           "second",
         ]);
@@ -1260,9 +1273,9 @@ describe("generation", () => {
     });
 
     describe("legacy platform object property access", () => {
-      test("brands the final proxy but leaves its backing target unbranded", () => {
-        const URLList = require(path.resolve(outputDir, "URLList.js"));
-        const webidl2js = require(path.resolve(outputDir, "webidl2js-api.js"));
+      test("brands the final proxy but leaves its backing target unbranded", async () => {
+        const URLList = (await import("./output/URLList.js")).default;
+        const webidl2js = (await import("./output/webidl2js-api.js")).default;
         const globalObject = vm.runInNewContext("globalThis");
         URLList.install(globalObject, ["Window"]);
         const target = Object.create(globalObject.URLList.prototype);
@@ -1279,10 +1292,10 @@ describe("generation", () => {
         assert.equal(wrapper[0], "zero");
       });
 
-      test("borrowed methods accept wrappers from another realm and reject invalid receivers", () => {
-        const first = createLegacyPlatformObject("HTMLCollection", {});
+      test("borrowed methods accept wrappers from another realm and reject invalid receivers", async () => {
+        const first = await createLegacyPlatformObject("HTMLCollection", {});
         const indexed = ["first"];
-        const second = createLegacyPlatformObject("HTMLCollection", { indexed });
+        const second = await createLegacyPlatformObject("HTMLCollection", { indexed });
         const { item } = first.globalObject.HTMLCollection.prototype;
 
         assert.equal(item.call(second.wrapper, 0), "first");
@@ -1295,8 +1308,8 @@ describe("generation", () => {
         }
       });
 
-      test("indexed properties and ordinary fallbacks", () => {
-        const { globalObject, wrapper } = createLegacyPlatformObject("URLList", {
+      test("indexed properties and ordinary fallbacks", async () => {
+        const { globalObject, wrapper } = await createLegacyPlatformObject("URLList", {
           values: ["zero"],
         });
 
@@ -1328,13 +1341,13 @@ describe("generation", () => {
         assert.equal(wrapper.missing, undefined);
       });
 
-      test("combined indexed and named properties", () => {
+      test("combined indexed and named properties", async () => {
         const named = {
           1: "named numeric property",
           item: "named prototype property",
           person: "named property",
         };
-        const { implementation, wrapper } = createLegacyPlatformObject("HTMLCollection", {
+        const { implementation, wrapper } = await createLegacyPlatformObject("HTMLCollection", {
           indexed: ["indexed property"],
           named,
         });
@@ -1358,9 +1371,12 @@ describe("generation", () => {
         assert.equal(typeof wrapper.item, "function");
 
         const ownNamed = {};
-        const { wrapper: wrapperWithOwnProperty } = createLegacyPlatformObject("HTMLCollection", {
-          named: ownNamed,
-        });
+        const { wrapper: wrapperWithOwnProperty } = await createLegacyPlatformObject(
+          "HTMLCollection",
+          {
+            named: ownNamed,
+          },
+        );
         Object.defineProperty(wrapperWithOwnProperty, "person", {
           configurable: true,
           value: "own property",
@@ -1369,8 +1385,8 @@ describe("generation", () => {
         assert.equal(wrapperWithOwnProperty.person, "own property");
       });
 
-      test("skips named lookup for ordinary prototype properties", () => {
-        const { wrapper, implementation } = createLegacyPlatformObject("HTMLCollection", {
+      test("skips named lookup for ordinary prototype properties", async () => {
+        const { wrapper, implementation } = await createLegacyPlatformObject("HTMLCollection", {
           indexed: ["first", "second"],
           named: { length: "named length", item: "named item" },
         });
@@ -1393,8 +1409,8 @@ describe("generation", () => {
           ]);
         }
 
-        test("skips named lookups for inherited members during iteration", () => {
-          const { wrapper, implementation } = createCollection({
+        test("skips named lookups for inherited members during iteration", async () => {
+          const { wrapper, implementation } = await createCollection({
             indexed: ["first", "second"],
             named: { length: "named length", item: "named item" },
           });
@@ -1408,8 +1424,8 @@ describe("generation", () => {
           assert.deepEqual(implementation.namedCalls, ["length"]);
         });
 
-        test("checks more than one ordinary ancestor", () => {
-          const { wrapper, implementation } = createLegacyPlatformObject(
+        test("checks more than one ordinary ancestor", async () => {
+          const { wrapper, implementation } = await createLegacyPlatformObject(
             "InheritedCollection",
             {
               indexed: ["first", "second"],
@@ -1421,8 +1437,8 @@ describe("generation", () => {
           assert.deepEqual(implementation.namedCalls, []);
         });
 
-        test("reflects ancestor property changes without invoking accessors early", () => {
-          const { globalObject, wrapper, implementation } = createCollection({
+        test("reflects ancestor property changes without invoking accessors early", async () => {
+          const { globalObject, wrapper, implementation } = await createCollection({
             named: { length: "named length", custom: "named custom" },
           });
           const { prototype } = globalObject.HTMLCollection;
@@ -1449,14 +1465,14 @@ describe("generation", () => {
           assert.equal(wrapper.custom, "named custom");
         });
 
-        test("falls back for changed ancestors and resumes after restoring them", () => {
-          const { globalObject, wrapper, implementation } = createCollection({
+        test("falls back for changed ancestors and resumes after restoring them", async () => {
+          const { globalObject, wrapper, implementation } = await createCollection({
             indexed: ["element"],
             named: { length: "named length" },
           });
           const childPrototype = globalObject.HTMLFormControlsCollection.prototype;
           const parentPrototype = globalObject.HTMLCollection.prototype;
-          const other = createCollection();
+          const other = await createCollection();
           Object.setPrototypeOf(childPrototype, other.globalObject.HTMLCollection.prototype);
           globalObject.HTMLCollection = new Proxy(() => {}, {
             get() {
@@ -1473,8 +1489,8 @@ describe("generation", () => {
           assert.equal(wrapper.length, "named length");
         });
 
-        test("does not probe a proxy inserted between ordinary prototypes", () => {
-          const { globalObject, wrapper, implementation } = createCollection();
+        test("does not probe a proxy inserted between ordinary prototypes", async () => {
+          const { globalObject, wrapper, implementation } = await createCollection();
           const calls = [];
           function unexpected() {
             throw new Error("unexpected ancestor trap");
@@ -1496,8 +1512,8 @@ describe("generation", () => {
           assert.deepEqual(calls, ["length"]);
         });
 
-        test("preserves supported-name lookup before observable ancestor checks", () => {
-          const { globalObject, wrapper, implementation } = createCollection({
+        test("preserves supported-name lookup before observable ancestor checks", async () => {
+          const { globalObject, wrapper, implementation } = await createCollection({
             named: { length: "named length" },
           });
           const marker = new Error("ancestor check");
@@ -1517,8 +1533,8 @@ describe("generation", () => {
           );
         });
 
-        test("does not probe a revoked ancestor proxy", () => {
-          const { globalObject, wrapper } = createCollection();
+        test("does not probe a revoked ancestor proxy", async () => {
+          const { globalObject, wrapper } = await createCollection();
           const { proxy, revoke } = Proxy.revocable(globalObject.HTMLCollection.prototype, {});
           Object.setPrototypeOf(globalObject.HTMLFormControlsCollection.prototype, proxy);
           revoke();
@@ -1527,8 +1543,8 @@ describe("generation", () => {
           assert.throws(() => wrapper.length, TypeError);
         });
 
-        test("does not trust an ancestor proxy present during installation", () => {
-          const { globalObject } = createLegacyPlatformObject("HTMLCollection", {});
+        test("does not trust an ancestor proxy present during installation", async () => {
+          const { globalObject } = await createLegacyPlatformObject("HTMLCollection", {});
           const parentPrototype = globalObject.HTMLCollection.prototype;
           function unexpected() {
             throw new Error("unexpected ancestor trap");
@@ -1539,7 +1555,7 @@ describe("generation", () => {
             getOwnPropertyDescriptor: unexpected,
             has: unexpected,
           });
-          const generated = require(path.resolve(outputDir, "HTMLFormControlsCollection.js"));
+          const generated = (await import("./output/HTMLFormControlsCollection.js")).default;
           generated.install(globalObject, ["Window"]);
           const wrapper = generated.create(globalObject);
           assert.equal(Object.getOwnPropertyDescriptor(wrapper, "length"), undefined);
@@ -1547,8 +1563,8 @@ describe("generation", () => {
           assert.equal(wrapper.length, 0);
         });
 
-        test("stops before an unknown proxy above a captured ancestor", () => {
-          const { globalObject, wrapper, implementation } = createCollection();
+        test("stops before an unknown proxy above a captured ancestor", async () => {
+          const { globalObject, wrapper, implementation } = await createCollection();
           const { prototype } = globalObject.HTMLCollection;
           const { proxy, revoke } = Proxy.revocable(Object.getPrototypeOf(prototype), {});
           Object.setPrototypeOf(prototype, proxy);
@@ -1560,9 +1576,9 @@ describe("generation", () => {
           assert.deepEqual(implementation.namedCalls, ["missing"]);
         });
 
-        test("does not probe caller-supplied wrapper proxies", () => {
-          const { globalObject } = createCollection();
-          const generated = require(path.resolve(outputDir, "HTMLFormControlsCollection.js"));
+        test("does not probe caller-supplied wrapper proxies", async () => {
+          const { globalObject } = await createCollection();
+          const generated = (await import("./output/HTMLFormControlsCollection.js")).default;
           const target = new Proxy(
             Object.create(globalObject.HTMLFormControlsCollection.prototype),
             {
@@ -1577,8 +1593,8 @@ describe("generation", () => {
         });
       });
 
-      test("reflects changes to ordinary prototype properties", () => {
-        const { globalObject, wrapper, implementation } = createLegacyPlatformObject(
+      test("reflects changes to ordinary prototype properties", async () => {
+        const { globalObject, wrapper, implementation } = await createLegacyPlatformObject(
           "HTMLCollection",
           {
             named: { length: "named length", custom: "named custom" },
@@ -1610,8 +1626,8 @@ describe("generation", () => {
         assert.equal(wrapper.length, "named length");
       });
 
-      test("captures the installed prototype independently of the public constructor", () => {
-        const { globalObject, wrapper, implementation } = createLegacyPlatformObject(
+      test("captures the installed prototype independently of the public constructor", async () => {
+        const { globalObject, wrapper, implementation } = await createLegacyPlatformObject(
           "HTMLCollection",
           {},
         );
@@ -1624,8 +1640,8 @@ describe("generation", () => {
         assert.deepEqual(implementation.namedCalls, []);
       });
 
-      test("does not inspect unrecognized prototype proxies for unsupported names", () => {
-        const { globalObject, wrapper } = createLegacyPlatformObject("HTMLCollection", {});
+      test("does not inspect unrecognized prototype proxies for unsupported names", async () => {
+        const { globalObject, wrapper } = await createLegacyPlatformObject("HTMLCollection", {});
         const calls = [];
         function unexpected() {
           throw new Error("unexpected prototype trap");
@@ -1648,8 +1664,8 @@ describe("generation", () => {
         assert.deepEqual(calls, ["length"]);
       });
 
-      test("does not inspect revoked prototype proxies for unsupported names", () => {
-        const { globalObject, wrapper } = createLegacyPlatformObject("HTMLCollection", {});
+      test("does not inspect revoked prototype proxies for unsupported names", async () => {
+        const { globalObject, wrapper } = await createLegacyPlatformObject("HTMLCollection", {});
         const { proxy, revoke } = Proxy.revocable(globalObject.HTMLCollection.prototype, {});
         Object.setPrototypeOf(wrapper, proxy);
         revoke();
@@ -1657,8 +1673,8 @@ describe("generation", () => {
         assert.throws(() => wrapper.length, TypeError);
       });
 
-      test("does not traverse beyond the captured prototype", () => {
-        const { globalObject, wrapper, implementation } = createLegacyPlatformObject(
+      test("does not traverse beyond the captured prototype", async () => {
+        const { globalObject, wrapper, implementation } = await createLegacyPlatformObject(
           "HTMLCollection",
           {},
         );
@@ -1672,8 +1688,8 @@ describe("generation", () => {
         assert.equal(Object.getOwnPropertyDescriptor(wrapper, "missing"), undefined);
       });
 
-      test("preserves the supported-name lookup before observable prototype checks", () => {
-        const { globalObject, wrapper, implementation } = createLegacyPlatformObject(
+      test("preserves the supported-name lookup before observable prototype checks", async () => {
+        const { globalObject, wrapper, implementation } = await createLegacyPlatformObject(
           "HTMLCollection",
           {
             named: { length: "named length" },
@@ -1695,8 +1711,8 @@ describe("generation", () => {
         );
       });
 
-      test("preserves indexed property precedence over ordinary prototype properties", () => {
-        const { globalObject, wrapper, implementation } = createLegacyPlatformObject(
+      test("preserves indexed property precedence over ordinary prototype properties", async () => {
+        const { globalObject, wrapper, implementation } = await createLegacyPlatformObject(
           "HTMLCollection",
           {
             indexed: ["indexed value"],
@@ -1714,9 +1730,9 @@ describe("generation", () => {
         assert.deepEqual(implementation.namedCalls, []);
       });
 
-      test("preserves caller-supplied proxy wrappers passed to setup", () => {
-        const { globalObject } = createLegacyPlatformObject("HTMLCollection", {});
-        const generated = require(path.resolve(outputDir, "HTMLCollection.js"));
+      test("preserves caller-supplied proxy wrappers passed to setup", async () => {
+        const { globalObject } = await createLegacyPlatformObject("HTMLCollection", {});
+        const generated = (await import("./output/HTMLCollection.js")).default;
         const target = new Proxy(Object.create(globalObject.HTMLCollection.prototype), {
           getPrototypeOf() {
             throw new Error("unexpected wrapper prototype trap");
@@ -1727,10 +1743,10 @@ describe("generation", () => {
         assert.equal(Object.getOwnPropertyDescriptor(wrapper, "length"), undefined);
       });
 
-      test("optimizes internally created wrappers with delayed implementation initialization", () => {
-        const { globalObject } = createLegacyPlatformObject("HTMLCollection", {});
-        const generated = require(path.resolve(outputDir, "HTMLCollection.js"));
-        const webidl2js = require(path.resolve(outputDir, "webidl2js-api.js"));
+      test("optimizes internally created wrappers with delayed implementation initialization", async () => {
+        const { globalObject } = await createLegacyPlatformObject("HTMLCollection", {});
+        const generated = (await import("./output/HTMLCollection.js")).default;
+        const webidl2js = (await import("./output/webidl2js-api.js")).default;
         const implementation = generated.new(globalObject);
         implementation._indexed = [];
         implementation._named = {};
@@ -1741,9 +1757,9 @@ describe("generation", () => {
         assert.deepEqual(implementation.namedCalls, []);
       });
 
-      test("optimizes public constructors and separate supported-name checks", () => {
-        const generated = require(path.resolve(outputDir, "NamedProperties.js"));
-        const webidl2js = require(path.resolve(outputDir, "webidl2js-api.js"));
+      test("optimizes public constructors and separate supported-name checks", async () => {
+        const generated = (await import("./output/NamedProperties.js")).default;
+        const webidl2js = (await import("./output/webidl2js-api.js")).default;
         const globalObject = vm.runInNewContext("globalThis");
         generated.install(globalObject, ["Window"]);
         const wrapper = new globalObject.NamedProperties();
@@ -1765,19 +1781,24 @@ describe("generation", () => {
         assert.deepEqual(implementation.namedCalls, ["length", "length"]);
       });
 
-      test("preserves lookups after changing to another realm's prototype", () => {
-        const { wrapper } = createLegacyPlatformObject("HTMLCollection", { indexed: ["element"] });
-        const { globalObject } = createLegacyPlatformObject("HTMLCollection", {});
+      test("preserves lookups after changing to another realm's prototype", async () => {
+        const { wrapper } = await createLegacyPlatformObject("HTMLCollection", {
+          indexed: ["element"],
+        });
+        const { globalObject } = await createLegacyPlatformObject("HTMLCollection", {});
         Object.setPrototypeOf(wrapper, globalObject.HTMLCollection.prototype);
         assert.equal(wrapper.length, 1);
         assert.equal(Object.getOwnPropertyDescriptor(wrapper, "length"), undefined);
       });
 
-      test("LegacyOverrideBuiltins named properties", () => {
+      test("LegacyOverrideBuiltins named properties", async () => {
         const entries = { inherited: "named property" };
-        const { globalObject, wrapper } = createLegacyPlatformObject("LegacyOverrideBuiltins", {
-          entries,
-        });
+        const { globalObject, wrapper } = await createLegacyPlatformObject(
+          "LegacyOverrideBuiltins",
+          {
+            entries,
+          },
+        );
         Object.defineProperty(globalObject.LegacyOverrideBuiltins.prototype, "inherited", {
           configurable: true,
           value: "inherited property",
@@ -1785,7 +1806,7 @@ describe("generation", () => {
         assert.equal(wrapper.inherited, "named property");
 
         const ownEntries = {};
-        const { wrapper: wrapperWithOwnProperty } = createLegacyPlatformObject(
+        const { wrapper: wrapperWithOwnProperty } = await createLegacyPlatformObject(
           "LegacyOverrideBuiltins",
           {
             entries: ownEntries,
@@ -1882,9 +1903,9 @@ describe("generation", () => {
     });
   }
 
-  test("the generated API shares exactly the public helpers with the wrappers", () => {
-    const api = require(path.resolve(outputDir, "webidl2js-api.js"));
-    const internals = require(path.resolve(outputDir, "webidl2js-internals.js"));
+  test("the generated API shares exactly the public helpers with the wrappers", async () => {
+    const api = (await import("./output/webidl2js-api.js")).default;
+    const internals = (await import("./output/webidl2js-internals.js")).default;
     const names = [
       "wrapperForImpl",
       "tryWrapperForImpl",
