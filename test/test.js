@@ -1911,6 +1911,7 @@ describe("generation", () => {
       "tryWrapperForImpl",
       "implForWrapper",
       "tryImplForWrapper",
+      "safePromiseResolve",
       "supportsPropertyIndex",
       "supportedPropertyIndices",
       "indexedGet",
